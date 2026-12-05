@@ -156,7 +156,7 @@ p {
 
 .controls-form .form-group.checkbox-group label {
   cursor: pointer;
-  /* biome-ignore lint/nursery/useBaseline: user-select has universal support */
+  /* biome-ignore lint/suspicious/useBaseline: Preventing label text selection is optional. */
   user-select: none;
 }
 

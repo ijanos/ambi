@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -77,11 +77,18 @@
         "noDeprecatedImports": "error",
         "useErrorMessage": "error",
         "useNumberToFixedDigitsArgument": "error",
-        "useStrictMode": "error"
+        "useStrictMode": "error",
+        "useBaseline": {
+          "level": "error",
+          "options": {
+            "available": "newly"
+          }
+        }
       },
       "style": {
         "noNonNullAssertion": "warn",
-        "useNumberNamespace": "error"
+        "useNumberNamespace": "error",
+        "noInlineStyles": "error"
       },
       "complexity": {
         "noForEach": "warn",
@@ -94,15 +101,6 @@
         "noNodejsModules": "error",
         "noPrivateImports": "error",
         "noDuplicateAttributes": "error"
-      },
-      "nursery": {
-        "useBaseline": {
-          "level": "error",
-          "options": {
-            "available": "newly"
-          }
-        },
-        "noInlineStyles": "error"
       },
       "a11y": {
         "noAmbiguousAnchorText": "error",

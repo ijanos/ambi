@@ -14,7 +14,7 @@
     "deploy": "npm run build && npx wrangler pages deploy dist/"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.15",
+    "@biomejs/biome": "^2.6",
     "@types/three": "^0.186",
     "typescript": "~6.0.2",
     "vite": "^8.4.0",

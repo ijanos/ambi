@@ -14,11 +14,11 @@ Not in order of priority or importance.
 - [ ] Playwright-based integration tests
 - [ ] Glyph height normalization (ascenders/descenders can get cut off with some fonts)
 - [ ] Show mesh statistics
-- [ ] Emojis? How would that even work? (some fonts have them but I don'tt hink they are useful as is) 
+- [ ] Emojis? How would that even work? (some fonts have them but I don'tt hink they are useful as is)
 - [ ] Per-character font choices / a rich text editor?
 - [ ] About dialog (mentioning we are client-side only, no tracking, no cookies)
 - [ ] In-scene editing features
 - [ ] Integrate with 3D printing services to order prints
-- [x] Custommizable viewing angles 
+- [x] Custommizable viewing angles
 - [x] Dialog showing all available glyphs in a font
 - [x] Shareable URLs

@@ -5,7 +5,7 @@ import { assertSameLength, createLetterPairs, normalizeWord } from './word-pairs
 
 it('uses equal-length words in every Easter egg pair', () => {
   for (const [left, right] of EASTER_EGG_PAIRS) {
-    assertSameLength(normalizeWord(left), normalizeWord(right));
+    expect(() => assertSameLength(normalizeWord(left), normalizeWord(right))).not.toThrow();
   }
 });
 
