@@ -15,13 +15,13 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6",
-    "@types/three": "^0.186",
+    "@types/three": "^0.187",
     "typescript": "~6.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
     "manifold-3d": "^3.5.5",
-    "three": "^0.185.0"
+    "three": "^0.187.0"
   }
 }
