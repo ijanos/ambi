@@ -21,7 +21,7 @@
     "vitest": "^5"
   },
   "dependencies": {
-    "manifold-3d": "^3.4.1",
+    "manifold-3d": "^3.5.5",
     "three": "^0.185.0"
   }
 }
