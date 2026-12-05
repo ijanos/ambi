@@ -17,8 +17,8 @@
     "@biomejs/biome": "^2.4.15",
     "@types/three": "^0.186",
     "typescript": "~6.0.2",
-    "vite": "^8.0.12",
-    "vitest": "^5"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "manifold-3d": "^3.5.5",
