@@ -9,6 +9,7 @@ if (typeof Symbol !== 'undefined' && !Symbol.dispose) {
 }
 
 import { type AppState, geometryFingerprint, toRenderSettings } from './app-state';
+import { EASTER_EGG_PAIRS } from './easter-egg-pairs';
 import { DEFAULT_FONT_ID, FONT_OPTIONS } from './fonts/catalog.generated';
 import type { RenderingRuntime, RenderOptions } from './rendering/runtime';
 import { ControlsPanel } from './ui/controls-panel';
@@ -16,34 +17,6 @@ import { decodeState, encodeState } from './url-state';
 
 const DEFAULT_WORD_LEFT = 'HELLO';
 const DEFAULT_WORD_RIGHT = 'WORLD';
-
-const EASTER_EGG_PAIRS: readonly [string, string][] = [
-  ['AMBI', 'GRAM'],
-  ['BAKE', 'CAKE'],
-  ['BEEP', 'BOOP'],
-  ['BLACK', 'WHITE'],
-  ['BOAT', 'COAT'],
-  ['CAT', 'BAT'],
-  ['CHAOS', 'ORDER'],
-  ['DUSK', 'DAWN'],
-  ['EAST', 'WEST'],
-  ['FAST', 'SLOW'],
-  ['FLIP', 'FLOP'],
-  ['HISTORY', 'MYSTERY'],
-  ['HOCUS', 'POCUS'],
-  ['LISTEN', 'SILENT'],
-  ['LOVE', 'HATE'],
-  ['MARIO', 'LUIGI'],
-  ['MORE', 'LESS'],
-  ['PING', 'PONG'],
-  ['PUSH', 'PULL'],
-  ['ROCK', 'STAR'],
-  ['SING', 'SONG'],
-  ['TIK', 'TOK'],
-  ['WIBBLY', 'WOBBLY'],
-  ['WORK', 'PLAY'],
-  ['YING', 'YANG'],
-];
 
 function isWebGLAvailable(): boolean {
   try {

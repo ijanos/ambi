@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { EASTER_EGG_PAIRS } from './easter-egg-pairs';
 import { decodeState } from './url-state';
 import { assertSameLength, createLetterPairs, normalizeWord } from './word-pairs';
+
+it('uses equal-length words in every Easter egg pair', () => {
+  for (const [left, right] of EASTER_EGG_PAIRS) {
+    assertSameLength(normalizeWord(left), normalizeWord(right));
+  }
+});
 
 describe('normalizeWord', () => {
   it('trims surrounding whitespace', () => {

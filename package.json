@@ -6,7 +6,7 @@
   "scripts": {
     "generate:fonts": "node scripts/font-catalog-generator.mjs",
     "dev": "vite",
-    "build": "npm run generate:fonts && biome check && tsc && vite build",
+    "build": "npm run generate:fonts && biome check && tsc && npm test && vite build",
     "test": "vitest run",
     "lint": "biome check",
     "format": "biome check --write",
