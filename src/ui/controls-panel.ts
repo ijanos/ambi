@@ -237,6 +237,10 @@ export class ControlsPanel {
     logoImg?.addEventListener('click', handler);
   }
 
+  setGeneratePending(isPending: boolean): void {
+    this.#form.classList.toggle('needs-generation', isPending);
+  }
+
   setActionButtonsDisabled(isDisabled: boolean): void {
     this.#downloadStlButton.disabled = isDisabled;
     this.#shareButton.disabled = isDisabled;

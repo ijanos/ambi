@@ -100,22 +100,21 @@ async function main() {
     const getFileBasename = (left: string, right: string): string =>
       `${left}_${right}`.replace(/[^\p{L}\p{N}_-]+/gu, '_');
 
-    const syncDownloadDirtyState = () => {
-      const validation = controlsPanel.syncValidation();
-      if (!validation.isValid || !lastRenderedState) {
-        controlsPanel.setActionButtonsDisabled(true);
-        return;
-      }
-
-      const isDirty =
+    const syncActionState = () => {
+      const { isValid } = controlsPanel.syncValidation();
+      const needsRender =
+        !lastRenderedState ||
         geometryFingerprint(controlsPanel.getState()) !== geometryFingerprint(lastRenderedState);
-
-      controlsPanel.setActionButtonsDisabled(isDirty);
+      controlsPanel.setActionButtonsDisabled(!isValid || needsRender);
+      controlsPanel.setGeneratePending(
+        isValid && needsRender && viewerContainer.ariaBusy !== 'true',
+      );
     };
 
     const renderFromInputs = async (opts: { skipHashWrite?: boolean } = {}) => {
       const validation = controlsPanel.syncValidation();
       if (!validation.isValid) {
+        controlsPanel.setGeneratePending(false);
         controlsPanel.setActionButtonsDisabled(true);
         return;
       }
@@ -128,6 +127,7 @@ async function main() {
 
       viewerContainer.classList.remove('is-ready');
       viewerContainer.setAttribute('aria-busy', 'true');
+      controlsPanel.setGeneratePending(false);
 
       // Yield control to the browser paint cycle to ensure the spinner is visible and animating before heavy synchronous operations block the thread.
       await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
@@ -152,27 +152,27 @@ async function main() {
         );
         lastRenderedState = state;
 
-        syncDownloadDirtyState();
         if (!opts.skipHashWrite) {
           pushUrlState(state);
         }
       } finally {
         viewerContainer.classList.add('is-ready');
         viewerContainer.setAttribute('aria-busy', 'false');
+        syncActionState();
       }
     };
 
-    controlsPanel.onWordsChange(syncDownloadDirtyState);
-    controlsPanel.onWordAngleInput(syncDownloadDirtyState);
+    controlsPanel.onWordsChange(syncActionState);
+    controlsPanel.onWordAngleInput(syncActionState);
     controlsPanel.onWordAngleChange(() => {
       void renderFromInputs();
     });
-    controlsPanel.onLetterSpacingInput(syncDownloadDirtyState);
+    controlsPanel.onLetterSpacingInput(syncActionState);
     controlsPanel.onLetterSpacingChange(() => {
       void renderFromInputs();
     });
-    controlsPanel.onFontChange(syncDownloadDirtyState);
-    controlsPanel.onBaseSettingsInput(syncDownloadDirtyState);
+    controlsPanel.onFontChange(syncActionState);
+    controlsPanel.onBaseSettingsInput(syncActionState);
     controlsPanel.onBaseSettingsChange(() => {
       void renderFromInputs();
     });
