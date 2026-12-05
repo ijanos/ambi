@@ -647,3 +647,45 @@ p {
 .share-dialog-social-btn:active {
   opacity: 0.8;
 }
+
+#font-preview .dialog-close {
+  width: 44px;
+  height: 44px;
+}
+
+#font-preview-words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+
+#font-preview-words button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+#font-preview-words button:hover,
+#font-preview-words button:focus-visible {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+#font-preview-words button > * {
+  display: block;
+}
+
+#font-preview-words button.selected-font {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border: 2px solid color-mix(in srgb, currentColor 35%, var(--border));
+  padding: 11px;
+}
+
+#font-preview-words strong {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}

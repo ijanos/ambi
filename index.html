@@ -85,6 +85,7 @@
               </button>
             </div>
           </div>
+          <button type="button" class="generate-btn" id="font-preview-btn">Preview fonts</button>
           <div class="form-group checkbox-group">
             <input type="checkbox" id="base-enabled" name="base-enabled" checked>
             <label for="base-enabled">Enable Base</label>
@@ -144,5 +145,16 @@
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>
+    <dialog class="dialog glyph-dialog" id="font-preview" aria-labelledby="font-preview-title">
+      <div class="dialog-header">
+        <div class="dialog-header-row">
+          <h2 class="dialog-title" id="font-preview-title">Font preview</h2>
+          <form method="dialog">
+            <button type="submit" class="dialog-close" aria-label="Close font preview">✕</button>
+          </form>
+        </div>
+      </div>
+      <div class="glyph-dialog-body" id="font-preview-words"></div>
+    </dialog>
   </body>
 </html>

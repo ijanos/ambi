@@ -115,6 +115,23 @@ export class ControlsPanel {
     this.#wordAngleInput.addEventListener('input', () => this.#updateWordAngleLabel());
     this.#updateWordAngleLabel();
 
+    requireElement('#font-preview-btn', HTMLButtonElement).addEventListener('click', async () => {
+      const { openFontPreview } = await import('./font-preview');
+      const state = this.getState();
+      const { fontIdLeft, fontIdRight } = toRenderSettings(state);
+      openFontPreview(
+        [
+          [state.wordLeft, fontIdLeft],
+          [state.wordRight, fontIdRight],
+        ],
+        (fontId) => {
+          if (fontId === fontIdLeft) return;
+          this.#fontSelectLeft.value = fontId;
+          this.#fontSelectLeft.dispatchEvent(new Event('change', { bubbles: true }));
+        },
+      );
+    });
+
     // Glyph viewer buttons
     const glyphBtn1 = document.getElementById('glyph-btn-1');
     const glyphBtn2 = document.getElementById('glyph-btn-2');
