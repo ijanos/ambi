@@ -8,10 +8,10 @@ if (typeof Symbol !== 'undefined' && !Symbol.dispose) {
   });
 }
 
-import { type AppState, geometryFingerprint, toRenderSettings } from './app-state';
+import { geometryFingerprint, toRenderSettings } from './app-state';
 import { EASTER_EGG_PAIRS } from './easter-egg-pairs';
 import { DEFAULT_FONT_ID, FONT_OPTIONS } from './fonts/catalog.generated';
-import type { RenderingRuntime, RenderOptions } from './rendering/runtime';
+import type { RenderingRuntime } from './rendering/runtime';
 import { ControlsPanel } from './ui/controls-panel';
 import { decodeState, encodeState } from './url-state';
 
@@ -65,23 +65,13 @@ async function main() {
       fontOptions: FONT_OPTIONS,
     });
 
-    let appIsUpdatingHash = false;
-    const pushUrlState = (state: AppState) => {
-      appIsUpdatingHash = true;
-      try {
-        history.pushState(null, '', `#${encodeState(state)}`);
-      } finally {
-        appIsUpdatingHash = false;
-      }
-    };
-
     const defaultUrlState = controlsPanel.getState();
     controlsPanel.applyState(decodeState(location.hash, defaultUrlState));
 
     let renderingRuntimePromise: Promise<RenderingRuntime> | undefined;
 
     let lastBasename: string | undefined;
-    let lastRenderedState: AppState | undefined;
+    let lastRenderedFingerprint: string | undefined;
 
     const getRenderingRuntime = () => {
       if (!renderingRuntimePromise) {
@@ -102,9 +92,7 @@ async function main() {
 
     const syncActionState = () => {
       const { isValid } = controlsPanel.syncValidation();
-      const needsRender =
-        !lastRenderedState ||
-        geometryFingerprint(controlsPanel.getState()) !== geometryFingerprint(lastRenderedState);
+      const needsRender = geometryFingerprint(controlsPanel.getState()) !== lastRenderedFingerprint;
       controlsPanel.setActionButtonsDisabled(!isValid || needsRender);
       controlsPanel.setGeneratePending(
         isValid && needsRender && viewerContainer.ariaBusy !== 'true',
@@ -120,10 +108,6 @@ async function main() {
       }
 
       const state = controlsPanel.getState();
-      const renderOptions: RenderOptions = {
-        ...toRenderSettings(state),
-        sceneMeshYRotationRadians: (-state.wordAngle * Math.PI) / 360,
-      };
 
       viewerContainer.classList.remove('is-ready');
       viewerContainer.setAttribute('aria-busy', 'true');
@@ -137,7 +121,7 @@ async function main() {
         const result = await renderingRuntime.renderIntersectedLetterPairs(
           validation.normalizedWordLeft,
           validation.normalizedWordRight,
-          renderOptions,
+          toRenderSettings(state),
         );
 
         controlsPanel.showGeometryWarnings(
@@ -150,10 +134,10 @@ async function main() {
           validation.normalizedWordLeft,
           validation.normalizedWordRight,
         );
-        lastRenderedState = state;
+        lastRenderedFingerprint = geometryFingerprint(state);
 
         if (!opts.skipHashWrite) {
-          pushUrlState(state);
+          history.pushState(null, '', `#${encodeState(state)}`);
         }
       } finally {
         viewerContainer.classList.add('is-ready');
@@ -206,7 +190,6 @@ async function main() {
     });
 
     window.addEventListener('popstate', () => {
-      if (appIsUpdatingHash) return;
       controlsPanel.applyState(decodeState(location.hash, defaultUrlState));
       void renderFromInputs({ skipHashWrite: true });
     });

@@ -17,15 +17,11 @@ import {
   buildIntersectedLetterPairMeshInstances,
 } from './intersected-letter-pairs';
 
-export type RenderOptions = RenderSettings & {
-  sceneMeshYRotationRadians: number;
-};
-
 export type RenderingRuntime = {
   renderIntersectedLetterPairs(
     wordLeft: string,
     wordRight: string,
-    options: RenderOptions,
+    options: RenderSettings,
   ): Promise<BuildResult>;
   downloadStl(fileBasename: string): void;
   setCameraMode(cameraMode: CameraMode): void;
@@ -62,10 +58,7 @@ export async function createRenderingRuntime(container: HTMLElement): Promise<Re
         fontRight,
         wordLeft,
         wordRight,
-        {
-          rotatedGlyphYDegrees: options.wordAngle,
-          sceneMeshYRotationRadians: options.sceneMeshYRotationRadians,
-        },
+        options.wordAngle,
       );
       setGlyphGap(options.letterSpacing);
       setMeshInstances(result.meshInstances, {
