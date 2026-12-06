@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -103,6 +104,55 @@ function selectLabel(fontMeta, fontId) {
   return label ?? fallbackLabel(fontId);
 }
 
+function parseTypeface(source, fileName) {
+  let font;
+  try {
+    font = JSON.parse(source);
+  } catch (error) {
+    throw new Error(`${fileName}: invalid JSON (${error.message})`, { cause: error });
+  }
+
+  const glyphs = font?.glyphs;
+  assert(
+    glyphs &&
+      typeof glyphs === 'object' &&
+      !Array.isArray(glyphs) &&
+      Object.keys(glyphs).length > 0,
+    `${fileName}: glyphs must be a nonempty object`,
+  );
+  assert(
+    Number.isFinite(font.resolution) && font.resolution > 0,
+    `${fileName}: resolution must be a positive finite number`,
+  );
+
+  for (const [field, value] of [
+    ['boundingBox.yMin', font.boundingBox?.yMin],
+    ['boundingBox.yMax', font.boundingBox?.yMax],
+    ['underlineThickness', font.underlineThickness],
+  ]) {
+    assert(Number.isFinite(value), `${fileName}: ${field} must be a finite number`);
+  }
+
+  for (const [character, glyph] of Object.entries(glyphs)) {
+    const field = `glyphs[${JSON.stringify(character)}]`;
+    assert(Number.isFinite(glyph?.ha), `${fileName}: ${field}.ha must be a finite number`);
+    assert(
+      glyph.o === undefined || typeof glyph.o === 'string',
+      `${fileName}: ${field}.o must be a string when present`,
+    );
+  }
+
+  const missingLetters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'].filter(
+    (letter) => !glyphs[letter]?.o?.trim(),
+  );
+  assert(
+    missingLetters.length === 0,
+    `${fileName}: missing glyph outlines for ${missingLetters.join(', ')}`,
+  );
+
+  return font;
+}
+
 async function readFontEntries() {
   const directoryEntries = await fs.readdir(FONTS_DIR, { withFileTypes: true });
   const fontFiles = directoryEntries
@@ -120,8 +170,7 @@ async function readFontEntries() {
   for (const fileName of fontFiles) {
     const filePath = path.join(FONTS_DIR, fileName);
     const source = await fs.readFile(filePath, 'utf8');
-    const parsed = JSON.parse(source);
-    const fontMeta = parsed && typeof parsed === 'object' ? parsed : {};
+    const font = parseTypeface(source, fileName);
 
     const id = toFontId(fileName);
     if (ids.has(id)) {
@@ -131,7 +180,7 @@ async function readFontEntries() {
 
     entries.push({
       id,
-      label: selectLabel(fontMeta, id),
+      label: selectLabel(font, id),
       fileName,
       importName: toImportName(id),
     });
