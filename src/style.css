@@ -101,29 +101,45 @@ p {
 
 .sidebar > footer {
   margin-top: 12px;
-  padding-top: 12px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
   font-size: 0.75rem;
   color: var(--text);
   text-align: center;
 }
 
+.sidebar > footer .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+}
+
 .sidebar > footer a {
-  color: var(--text);
-  text-decoration: none;
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+.sidebar > footer a:hover,
+.sidebar > footer a:focus-visible {
+  color: var(--text-h);
+}
+
+.sidebar > footer a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sidebar > footer .footer-links a {
+  padding: 5px 4px;
 }
 
 .sidebar > footer .license-note {
-  margin-top: 12px;
+  margin-top: 8px;
+  font-size: 0.6rem;
   padding: 10px 12px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--border) 35%, var(--panel-bg));
-  font-size: 0.6875rem;
-  color: color-mix(in srgb, var(--text) 85%, var(--panel-bg));
-}
-
-.sidebar > footer .license-note a {
-  color: inherit;
 }
 
 .controls-form {
