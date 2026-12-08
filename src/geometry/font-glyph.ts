@@ -110,14 +110,10 @@ export type BaselineStatus = {
   isElevated: boolean;
 };
 
-function checkBaseline(character: string, contours: SimplePolygon[]): BaselineStatus {
+function checkBaseline(character: string, glyph: ManifoldSolid): BaselineStatus {
   const DESCENDER_EPSILON = 0.19;
-  let minY = Number.POSITIVE_INFINITY;
-  for (const contour of contours) {
-    for (const [/* x */ , y] of contour) {
-      if (y < minY) minY = y;
-    }
-  }
+  const minY = glyph.boundingBox().min[1];
+  if (!Number.isFinite(minY)) return { hasDescender: false, isElevated: false };
 
   const hasDescender = minY < -DESCENDER_EPSILON;
   const isElevated = minY > EPSILON;
@@ -175,11 +171,6 @@ function extrudeContours(
   return centeredSolid;
 }
 
-export type GlyphSolidResult = {
-  solid: ManifoldSolid;
-  baseline: BaselineStatus;
-};
-
 export type GlyphIntersectionResult = {
   solid: ManifoldSolid;
   /** Number of components that are elevated above the baseplate (Y=0). */
@@ -192,7 +183,7 @@ function isWhitespace(character: string): boolean {
   return character.trim().length === 0;
 }
 
-export function createGlyphSolidFromFont(font: Font, character: string): GlyphSolidResult {
+function createGlyphSolidFromFont(font: Font, character: string): ManifoldSolid {
   const manifold = getManifold();
   const shapes = font.generateShapes(character, GLYPH_SIZE);
 
@@ -202,16 +193,26 @@ export function createGlyphSolidFromFont(font: Font, character: string): GlyphSo
     // any real glyph it produces nothing, leaving a gap in the output.
     if (isWhitespace(character)) {
       using cube = manifold.Manifold.cube([1, 1, 1]);
-      return { solid: cube.subtract(cube), baseline: { hasDescender: false, isElevated: false } };
+      return cube.subtract(cube);
     }
     throw new Error(`No glyph shapes generated for character ${JSON.stringify(character)}`);
   }
 
   const contours = collectContours(shapes);
   logOutlineStats(character, contours);
-  const baseline = checkBaseline(character, contours);
 
-  return { solid: extrudeContours(manifold, character, contours), baseline };
+  return extrudeContours(manifold, character, contours);
+}
+
+function matchGlyphHeight(glyph: ManifoldSolid, target: ManifoldSolid): ManifoldSolid | null {
+  const box = glyph.boundingBox();
+  const targetBox = target.boundingBox();
+  const height = box.max[1] - box.min[1];
+  const targetHeight = targetBox.max[1] - targetBox.min[1];
+  if (height <= EPSILON || targetHeight < height) return null;
+  const scale = targetHeight / height;
+  using scaled = glyph.scale([scale, scale, 1]);
+  return scaled.translate(0, targetBox.min[1] - box.min[1] * scale, 0);
 }
 
 export function createIntersectedGlyphSolidFromFont(
@@ -220,13 +221,19 @@ export function createIntersectedGlyphSolidFromFont(
   firstCharacter: string,
   secondCharacter: string,
   rotatedGlyphYDegrees: number,
+  normalizeHeight: boolean,
 ): GlyphIntersectionResult {
-  const firstResult = createGlyphSolidFromFont(fontLeft, firstCharacter);
-  using firstGlyph = firstResult.solid;
-  const secondResult = createGlyphSolidFromFont(fontRight, secondCharacter);
-  using secondGlyph = secondResult.solid;
-  using rotatedSecondGlyph = secondGlyph.rotate(0, rotatedGlyphYDegrees, 0);
-  const intersection = firstGlyph.intersect(rotatedSecondGlyph);
+  using firstGlyph = createGlyphSolidFromFont(fontLeft, firstCharacter);
+  using secondGlyph = createGlyphSolidFromFont(fontRight, secondCharacter);
+  using matchedFirst = normalizeHeight ? matchGlyphHeight(firstGlyph, secondGlyph) : null;
+  using matchedSecond =
+    normalizeHeight && !matchedFirst ? matchGlyphHeight(secondGlyph, firstGlyph) : null;
+  const leftGlyph = matchedFirst ?? firstGlyph;
+  const rightGlyph = matchedSecond ?? secondGlyph;
+  const leftBaseline = checkBaseline(firstCharacter, leftGlyph);
+  const rightBaseline = checkBaseline(secondCharacter, rightGlyph);
+  using rotatedSecondGlyph = rightGlyph.rotate(0, rotatedGlyphYDegrees, 0);
+  const intersection = leftGlyph.intersect(rotatedSecondGlyph);
 
   // Detect disconnected components in the intersection result.
   // decompose() splits the solid into topologically disconnected pieces.
@@ -283,7 +290,7 @@ export function createIntersectedGlyphSolidFromFont(
   return {
     solid: intersection,
     floaterCount,
-    leftBaseline: firstResult.baseline,
-    rightBaseline: secondResult.baseline,
+    leftBaseline,
+    rightBaseline,
   };
 }

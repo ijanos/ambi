@@ -42,6 +42,7 @@ describe('createLetterPairs', () => {
       letterSpacing: 50,
       fontIdLeft: 'monda',
       fontIdRight: '__same__',
+      normalizeHeight: false,
       baseEnabled: true,
       baseHeight: 20,
       cameraMode: 'perspective',

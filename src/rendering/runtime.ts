@@ -59,6 +59,7 @@ export async function createRenderingRuntime(container: HTMLElement): Promise<Re
         wordLeft,
         wordRight,
         options.wordAngle,
+        options.normalizeHeight,
       );
       setGlyphGap(options.letterSpacing);
       setMeshInstances(result.meshInstances, {

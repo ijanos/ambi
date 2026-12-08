@@ -54,6 +54,7 @@ export function encodeState(state: AppState): string {
     MATERIAL_MODE_TO_SHORT.get(state.materialMode) ?? 'c',
     String(state.wordAngle),
   ];
+  if (state.normalizeHeight) parts.push('1');
   return parts.join('&');
 }
 
@@ -68,6 +69,7 @@ export function decodeState(hash: string, defaults: AppState): AppState {
   };
 
   return {
+    normalizeHeight: parts[10] === '1',
     wordLeft: at(0, (t) => decodeWord(t, defaults.wordLeft), defaults.wordLeft),
     wordRight: at(1, (t) => decodeWord(t, defaults.wordRight), defaults.wordRight),
     letterSpacing: at(

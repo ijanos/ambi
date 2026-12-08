@@ -70,6 +70,7 @@ export class ControlsPanel {
   #downloadStlButton: HTMLButtonElement;
   #shareButton: HTMLButtonElement;
   #validationMessage: HTMLDivElement;
+  #normalizeHeightInput: HTMLInputElement;
   #baseEnabledInput: HTMLInputElement;
   #baseHeightInput: HTMLInputElement;
   #baseHeightLabel: HTMLLabelElement;
@@ -98,6 +99,7 @@ export class ControlsPanel {
     this.#downloadStlButton = requireElement('#download-stl-btn', HTMLButtonElement);
     this.#shareButton = requireElement('#share-btn', HTMLButtonElement);
     this.#validationMessage = requireElement('#validation-message', HTMLDivElement);
+    this.#normalizeHeightInput = requireElement('#normalize-height', HTMLInputElement);
     this.#baseEnabledInput = requireElement('#base-enabled', HTMLInputElement);
     this.#baseHeightInput = requireElement('#base-height', HTMLInputElement);
     this.#baseHeightLabel = requireElement('#base-height-label', HTMLLabelElement);
@@ -202,6 +204,7 @@ export class ControlsPanel {
         this.#fontSelectRight.value === '__same__'
           ? '__same__'
           : parseFontId(this.#fontSelectRight.value, this.#options.defaultFontId),
+      normalizeHeight: this.#normalizeHeightInput.checked,
       baseEnabled: this.#baseEnabledInput.checked,
       baseHeight: Number(this.#baseHeightInput.value),
       cameraMode: parseCameraMode(this.#cameraModeSelect.value),
@@ -216,6 +219,7 @@ export class ControlsPanel {
     this.#letterSpacingInput.value = String(state.letterSpacing);
     this.#fontSelectLeft.value = state.fontIdLeft;
     this.#fontSelectRight.value = state.fontIdRight;
+    this.#normalizeHeightInput.checked = state.normalizeHeight;
     this.#baseEnabledInput.checked = state.baseEnabled;
     this.#baseHeightInput.value = String(state.baseHeight);
     this.#cameraModeSelect.value = state.cameraMode;
@@ -352,11 +356,13 @@ export class ControlsPanel {
   }
 
   onBaseSettingsInput(handler: () => void): void {
+    this.#normalizeHeightInput.addEventListener('input', handler);
     this.#baseEnabledInput.addEventListener('input', handler);
     this.#baseHeightInput.addEventListener('input', handler);
   }
 
   onBaseSettingsChange(handler: () => void): void {
+    this.#normalizeHeightInput.addEventListener('change', handler);
     this.#baseEnabledInput.addEventListener('change', handler);
     this.#baseHeightInput.addEventListener('change', handler);
   }

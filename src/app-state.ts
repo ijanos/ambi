@@ -10,6 +10,7 @@ export type AppState = {
   letterSpacing: number;
   fontIdLeft: FontId;
   fontIdRight: FontId | '__same__';
+  normalizeHeight: boolean;
   baseEnabled: boolean;
   /** Slider and URL values are in tenths of a scene unit. */
   baseHeight: number;
@@ -35,6 +36,7 @@ export function toRenderSettings(state: AppState): RenderSettings {
     letterSpacing: state.letterSpacing / 10,
     fontIdLeft: state.fontIdLeft,
     fontIdRight: state.fontIdRight === '__same__' ? state.fontIdLeft : state.fontIdRight,
+    normalizeHeight: state.normalizeHeight,
     baseEnabled: state.baseEnabled,
     baseHeight: state.baseHeight / 10,
     cameraMode: state.cameraMode,
@@ -46,6 +48,7 @@ export function geometryFingerprint(state: AppState): string {
   const { wordAngle, letterSpacing, fontIdLeft, fontIdRight, baseEnabled, baseHeight } =
     toRenderSettings(state);
   return JSON.stringify([
+    state.normalizeHeight,
     normalizeWord(state.wordLeft),
     normalizeWord(state.wordRight),
     wordAngle,

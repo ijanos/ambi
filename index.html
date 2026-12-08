@@ -86,6 +86,26 @@
             </div>
           </div>
           <button type="button" class="generate-btn" id="font-preview-btn">Preview fonts</button>
+          <div class="form-group checkbox-group height-control">
+            <input type="checkbox" aria-describedby="height-tip" id="normalize-height" name="normalize-height">
+            <label for="normalize-height">Match glyph heights</label>
+            <span id="height-tip" role="tooltip">
+              <svg viewBox="0 0 120 52" width="120" height="52" aria-hidden="true">
+                <path d="M8 44h104" stroke="currentColor" opacity=".35" />
+                <g
+                  transform="translate(36 44)"
+                  fill="currentColor"
+                  font-family="serif"
+                  font-size="48"
+                  text-anchor="middle"
+                >
+                  <text class="height-example">a</text>
+                  <text x="48">A</text>
+                </g>
+              </svg>
+              The shorter glyph grows proportionally to match. Result might look funky. Use when letters are cut off.
+            </span>
+          </div>
           <div class="form-group checkbox-group">
             <input type="checkbox" id="base-enabled" name="base-enabled" checked>
             <label for="base-enabled">Enable Base</label>

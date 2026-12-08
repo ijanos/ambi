@@ -21,6 +21,7 @@ export function buildIntersectedLetterPairMeshInstances(
   wordLeft: string,
   wordRight: string,
   wordAngle: number,
+  normalizeHeight: boolean,
 ): BuildResult {
   const sceneMeshYRotationRadians = (-wordAngle * Math.PI) / 360;
   const letterPairs = createLetterPairs(wordLeft, wordRight);
@@ -52,6 +53,7 @@ export function buildIntersectedLetterPairMeshInstances(
       leftCharacter,
       rightCharacter,
       wordAngle,
+      normalizeHeight,
     );
 
     // using takes ownership of the solid for automatic disposal

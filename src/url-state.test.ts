@@ -10,6 +10,7 @@ const defaults: AppState = {
   letterSpacing: 50,
   fontIdLeft: 'monda',
   fontIdRight: '__same__',
+  normalizeHeight: false,
   baseEnabled: true,
   baseHeight: 20,
   cameraMode: 'perspective',
@@ -21,6 +22,7 @@ describe('encodeState / decodeState round-trip', () => {
     const state: AppState = {
       wordLeft: 'LISTEN',
       wordRight: 'SILENT',
+      normalizeHeight: true,
       wordAngle: 60,
       letterSpacing: 75,
       fontIdLeft: 'bungee-regular',
@@ -31,7 +33,7 @@ describe('encodeState / decodeState round-trip', () => {
       materialMode: 'wireframe',
     };
     const fragment = encodeState(state);
-    expect(fragment).toBe('LISTEN&SILENT&75&bungee-regular&orbitron-regular&0&33&o&w&60');
+    expect(fragment).toBe('LISTEN&SILENT&75&bungee-regular&orbitron-regular&0&33&o&w&60&1');
     expect(decodeState(`#${fragment}`, defaults)).toEqual(state);
   });
 
