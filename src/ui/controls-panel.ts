@@ -74,7 +74,6 @@ export class ControlsPanel {
   #baseEnabledInput: HTMLInputElement;
   #baseHeightInput: HTMLInputElement;
   #baseHeightLabel: HTMLLabelElement;
-  #form: HTMLFormElement;
 
   #options: ControlsPanelOptions;
   #syncing = false;
@@ -84,7 +83,9 @@ export class ControlsPanel {
   constructor(options: ControlsPanelOptions) {
     this.#options = options;
 
-    this.#form = requireElement('#controls-form', HTMLFormElement);
+    requireElement('#controls-form', HTMLFormElement).addEventListener('submit', (event) =>
+      event.preventDefault(),
+    );
     this.#wordLeftInput = requireElement('#word1', HTMLInputElement);
     this.#wordRightInput = requireElement('#word2', HTMLInputElement);
     this.#wordLeftLabel = requireElement('#word1-label', HTMLLabelElement);
@@ -230,10 +231,9 @@ export class ControlsPanel {
     this.syncValidation();
   }
 
-  setWordsAndSubmit(left: string, right: string): void {
+  setWords(left: string, right: string): void {
     this.#wordLeftInput.value = left;
     this.#wordRightInput.value = right;
-    this.#form.dispatchEvent(new Event('submit', { cancelable: true }));
   }
 
   onLogoClick(handler: () => void): void {
@@ -241,11 +241,8 @@ export class ControlsPanel {
     logoImg?.addEventListener('click', handler);
   }
 
-  setGeneratePending(isPending: boolean): void {
-    this.#form.classList.toggle('needs-generation', isPending);
-  }
-
-  setActionButtonsDisabled(isDisabled: boolean): void {
+  setActionButtonsDisabled(isDisabled: boolean, generating = false): void {
+    this.#downloadStlButton.ariaBusy = String(generating);
     this.#downloadStlButton.disabled = isDisabled;
     this.#shareButton.disabled = isDisabled;
   }
@@ -373,13 +370,6 @@ export class ControlsPanel {
 
   onShare(handler: () => void): void {
     this.#shareButton.addEventListener('click', handler);
-  }
-
-  onSubmit(handler: () => void): void {
-    this.#form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      handler();
-    });
   }
 
   // ── Private helpers ─────────────────────────────────────────────

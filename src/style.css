@@ -4,8 +4,6 @@
 
 :root {
   --text: #6b6375;
-  --generate-accent: #693bc1;
-  --generate-indigo: #364eb8;
   --text-h: #08060d;
   --bg: #fff;
   --border: #e5e4e7;
@@ -31,8 +29,6 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #9ca3af;
-    --generate-accent: #c4a5ff;
-    --generate-indigo: #9eb4ff;
     --text-h: #f3f4f6;
     --bg: #16171d;
     --border: #2e303a;
@@ -64,7 +60,6 @@ body {
   height: 100dvh;
 }
 
-h1,
 h2,
 p {
   margin: 0;
@@ -299,9 +294,9 @@ p {
   color: var(--warning);
 }
 
-/* Generate Button */
+/* Action buttons */
 
-.controls-form .generate-btn {
+.controls-form .action-btn {
   padding: 8px 16px;
   background: var(--text-h);
   color: var(--bg);
@@ -314,51 +309,32 @@ p {
   transition: opacity 0.2s;
 }
 
-.controls-form.needs-generation button[type="submit"] {
-  background: linear-gradient(
-    110deg,
-    var(--generate-accent),
-    var(--generate-indigo),
-    var(--generate-accent)
-  );
-  background-size: 200% 100%;
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--generate-accent) 45%, transparent);
+#download-stl-btn[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .controls-form.needs-generation button[type="submit"] {
-    animation:
-      generate-gradient 3s ease-in-out infinite alternate,
-      generate-pulse 1.8s ease-out infinite;
-  }
-
-  @keyframes generate-pulse {
-    from {
-      box-shadow: 0 0 0 2px
-        color-mix(in srgb, var(--generate-accent) 65%, transparent);
-    }
-    to {
-      box-shadow: 0 0 0 6px transparent;
-    }
-  }
-
-  @keyframes generate-gradient {
-    to {
-      background-position: 100% 50%;
-    }
+  #download-stl-btn[aria-busy="true"]::before {
+    animation: viewer-spin 0.8s linear infinite;
   }
 }
 
-.controls-form .generate-btn:hover {
+.controls-form .action-btn:hover {
   opacity: 0.8;
 }
 
-.controls-form .generate-btn:active {
+.controls-form .action-btn:active {
   opacity: 0.9;
 }
 
-.controls-form .generate-btn:disabled {
+.controls-form .action-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }

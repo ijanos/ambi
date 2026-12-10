@@ -22,7 +22,8 @@ export type RenderingRuntime = {
     wordLeft: string,
     wordRight: string,
     options: RenderSettings,
-  ): Promise<BuildResult>;
+    signal: AbortSignal,
+  ): Promise<BuildResult | undefined>;
   downloadStl(fileBasename: string): void;
   setCameraMode(cameraMode: CameraMode): void;
   setMaterialMode(materialMode: MaterialMode): void;
@@ -39,7 +40,7 @@ export async function createRenderingRuntime(container: HTMLElement): Promise<Re
   console.log('Scene initialized');
 
   return {
-    async renderIntersectedLetterPairs(wordLeft, wordRight, options) {
+    async renderIntersectedLetterPairs(wordLeft, wordRight, options, signal) {
       setCameraMode(options.cameraMode);
       setMaterialMode(options.materialMode);
 
@@ -51,6 +52,7 @@ export async function createRenderingRuntime(container: HTMLElement): Promise<Re
         loadFont(options.fontIdLeft),
         loadFont(options.fontIdRight),
       ]);
+      if (signal.aborted) return;
       console.log('Fonts loaded');
 
       const result = buildIntersectedLetterPairMeshInstances(

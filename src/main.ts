@@ -90,39 +90,42 @@ async function main() {
     const getFileBasename = (left: string, right: string): string =>
       `${left}_${right}`.replace(/[^\p{L}\p{N}_-]+/gu, '_');
 
+    let activeRender: AbortController | undefined;
+    let typingTimer: number | undefined;
+
     const syncActionState = () => {
       const { isValid } = controlsPanel.syncValidation();
       const needsRender = geometryFingerprint(controlsPanel.getState()) !== lastRenderedFingerprint;
-      controlsPanel.setActionButtonsDisabled(!isValid || needsRender);
-      controlsPanel.setGeneratePending(
-        isValid && needsRender && viewerContainer.ariaBusy !== 'true',
+      controlsPanel.setActionButtonsDisabled(
+        !isValid || needsRender || !!activeRender,
+        !!activeRender,
       );
+      return isValid && needsRender;
     };
 
-    const renderFromInputs = async (opts: { skipHashWrite?: boolean } = {}) => {
+    const renderFromInputs = async (skipHashWrite = false) => {
+      window.clearTimeout(typingTimer);
+      activeRender?.abort();
+      const controller = new AbortController();
       const validation = controlsPanel.syncValidation();
-      if (!validation.isValid) {
-        controlsPanel.setGeneratePending(false);
-        controlsPanel.setActionButtonsDisabled(true);
-        return;
-      }
-
       const state = controlsPanel.getState();
 
-      viewerContainer.classList.remove('is-ready');
-      viewerContainer.setAttribute('aria-busy', 'true');
-      controlsPanel.setGeneratePending(false);
-
-      // Yield control to the browser paint cycle to ensure the spinner is visible and animating before heavy synchronous operations block the thread.
-      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-
+      activeRender = controller;
       try {
+        if (!validation.isValid) return;
+        viewerContainer.classList.remove('is-ready');
+        viewerContainer.setAttribute('aria-busy', 'true');
+        syncActionState();
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
         const renderingRuntime = await getRenderingRuntime();
+        if (controller.signal.aborted) return;
         const result = await renderingRuntime.renderIntersectedLetterPairs(
           validation.normalizedWordLeft,
           validation.normalizedWordRight,
           toRenderSettings(state),
+          controller.signal,
         );
+        if (!result || controller.signal.aborted) return;
 
         controlsPanel.showGeometryWarnings(
           result.floaterPairs,
@@ -136,17 +139,28 @@ async function main() {
         );
         lastRenderedFingerprint = geometryFingerprint(state);
 
-        if (!opts.skipHashWrite) {
+        if (!skipHashWrite) {
           history.pushState(null, '', `#${encodeState(state)}`);
         }
+      } catch (error) {
+        console.error('Could not generate the ambigram', error);
       } finally {
-        viewerContainer.classList.add('is-ready');
-        viewerContainer.setAttribute('aria-busy', 'false');
-        syncActionState();
+        if (activeRender === controller) {
+          activeRender = undefined;
+          viewerContainer.classList.add('is-ready');
+          viewerContainer.setAttribute('aria-busy', 'false');
+          syncActionState();
+        }
       }
     };
 
-    controlsPanel.onWordsChange(syncActionState);
+    controlsPanel.onWordsChange(() => {
+      activeRender?.abort();
+      window.clearTimeout(typingTimer);
+      if (syncActionState()) {
+        typingTimer = window.setTimeout(() => void renderFromInputs(), 250);
+      }
+    });
     controlsPanel.onWordAngleInput(syncActionState);
     controlsPanel.onWordAngleChange(() => {
       void renderFromInputs();
@@ -155,7 +169,7 @@ async function main() {
     controlsPanel.onLetterSpacingChange(() => {
       void renderFromInputs();
     });
-    controlsPanel.onFontChange(syncActionState);
+    controlsPanel.onFontChange(() => void renderFromInputs());
     controlsPanel.onBaseSettingsInput(syncActionState);
     controlsPanel.onBaseSettingsChange(() => {
       void renderFromInputs();
@@ -185,13 +199,10 @@ async function main() {
         openShareDialog();
       });
     });
-    controlsPanel.onSubmit(() => {
-      void renderFromInputs();
-    });
 
     window.addEventListener('popstate', () => {
       controlsPanel.applyState(decodeState(location.hash, defaultUrlState));
-      void renderFromInputs({ skipHashWrite: true });
+      void renderFromInputs(true);
     });
 
     controlsPanel.setActionButtonsDisabled(true);
@@ -199,10 +210,11 @@ async function main() {
     controlsPanel.onLogoClick(() => {
       // biome-ignore lint/style/noNonNullAssertion: random index is bounded by array length
       const pair = EASTER_EGG_PAIRS[Math.floor(Math.random() * EASTER_EGG_PAIRS.length)]!;
-      controlsPanel.setWordsAndSubmit(pair[0], pair[1]);
+      controlsPanel.setWords(pair[0], pair[1]);
+      void renderFromInputs();
     });
 
-    await renderFromInputs({ skipHashWrite: true });
+    await renderFromInputs(true);
   } catch (error) {
     console.error('Error during initialization:', error);
     if (error instanceof Error) {

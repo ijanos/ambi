@@ -23,5 +23,4 @@ export const EASTER_EGG_PAIRS: readonly [string, string][] = [
   ['TIK', 'TOK'],
   ['WIBBLY', 'WOBBLY'],
   ['WORK', 'PLAY'],
-  ['YING', 'YANG'],
 ];

@@ -85,7 +85,7 @@
               </button>
             </div>
           </div>
-          <button type="button" class="generate-btn" id="font-preview-btn">Preview fonts</button>
+          <button type="button" class="action-btn" id="font-preview-btn">Preview fonts</button>
           <div class="form-group checkbox-group height-control">
             <input type="checkbox" aria-describedby="height-tip" id="normalize-height" name="normalize-height">
             <label for="normalize-height">Match glyph heights</label>
@@ -115,9 +115,8 @@
             <input type="range" id="base-height" name="base-height" min="2" max="50" step="1" value="20">
           </div>
           <div id="validation-message" class="validation-message" aria-live="polite"></div>
-          <button type="submit" class="generate-btn">Generate</button>
-          <button type="button" id="download-stl-btn" class="generate-btn">Download STL</button>
-          <button type="button" id="share-btn" class="generate-btn">Share</button>
+          <button type="button" id="download-stl-btn" disabled class="action-btn">Download STL</button>
+          <button type="button" id="share-btn" disabled class="action-btn">Share</button>
           <div class="settings-separator">Settings</div>
           <div class="form-group">
             <label for="camera-mode">Camera</label>
