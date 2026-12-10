@@ -72,7 +72,7 @@ p {
 
 #app {
   display: grid;
-  grid-template-columns: 265px 1fr;
+  grid-template-columns: 295px 1fr;
   width: 100%;
   flex: 1;
   min-height: 0;
