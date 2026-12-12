@@ -2,7 +2,6 @@ import type {
   FillRule,
   Manifold as ManifoldSolid,
   ManifoldToplevel,
-  Mesh,
   SimplePolygon,
   Vec2,
   Vec3,
@@ -96,21 +95,12 @@ function collectContours(shapes: ExtractableShape[]): SimplePolygon[] {
   return contours;
 }
 
-function logOutlineStats(character: string, contours: SimplePolygon[]) {
-  console.log('[font-glyph] outline stats', {
-    character,
-    curveSegments: CURVE_SEGMENTS,
-    contourCount: contours.length,
-    pointsPerContour: contours.map((contour) => contour.length),
-  });
-}
-
 export type BaselineStatus = {
   hasDescender: boolean;
   isElevated: boolean;
 };
 
-function checkBaseline(character: string, glyph: ManifoldSolid): BaselineStatus {
+function checkBaseline(glyph: ManifoldSolid): BaselineStatus {
   const DESCENDER_EPSILON = 0.19;
   const minY = glyph.boundingBox().min[1];
   if (!Number.isFinite(minY)) return { hasDescender: false, isElevated: false };
@@ -118,29 +108,7 @@ function checkBaseline(character: string, glyph: ManifoldSolid): BaselineStatus 
   const hasDescender = minY < -DESCENDER_EPSILON;
   const isElevated = minY > EPSILON;
 
-  if (hasDescender) {
-    console.warn('[font-glyph] Glyph extends below baseline', {
-      character,
-      minY: minY.toFixed(3),
-    });
-  } else if (isElevated) {
-    console.warn('[font-glyph] Glyph floats above baseline', {
-      character,
-      minY: minY.toFixed(3),
-    });
-  }
-
   return { hasDescender, isElevated };
-}
-
-function logMeshStats(character: string, manifoldMesh: Mesh) {
-  console.log('[font-glyph] mesh stats', {
-    character,
-    numProp: manifoldMesh.numProp,
-    vertProperties: manifoldMesh.vertProperties.length,
-    vertices: manifoldMesh.vertProperties.length / manifoldMesh.numProp,
-    triangles: manifoldMesh.triVerts.length / 3,
-  });
 }
 
 function getBoxCenter(solid: ManifoldSolid): Vec3 {
@@ -158,23 +126,15 @@ function centerSolid(solid: ManifoldSolid): ManifoldSolid {
   return solid.translate(-x, 0, -z);
 }
 
-function extrudeContours(
-  manifold: ManifoldToplevel,
-  character: string,
-  contours: SimplePolygon[],
-): ManifoldSolid {
+function extrudeContours(manifold: ManifoldToplevel, contours: SimplePolygon[]): ManifoldSolid {
   using crossSection = manifold.CrossSection.ofPolygons(contours, FILL_RULE);
   using solid = crossSection.extrude(GLYPH_DEPTH, 0, 0, [1, 1], true);
-  const centeredSolid = centerSolid(solid);
-
-  logMeshStats(character, centeredSolid.getMesh());
-  return centeredSolid;
+  return centerSolid(solid);
 }
 
 export type GlyphIntersectionResult = {
   solid: ManifoldSolid;
-  /** Number of components that are elevated above the baseplate (Y=0). */
-  floaterCount: number;
+  hasFloaters: boolean;
   leftBaseline: BaselineStatus;
   rightBaseline: BaselineStatus;
 };
@@ -198,10 +158,7 @@ function createGlyphSolidFromFont(font: Font, character: string): ManifoldSolid 
     throw new Error(`No glyph shapes generated for character ${JSON.stringify(character)}`);
   }
 
-  const contours = collectContours(shapes);
-  logOutlineStats(character, contours);
-
-  return extrudeContours(manifold, character, contours);
+  return extrudeContours(manifold, collectContours(shapes));
 }
 
 function matchGlyphHeight(glyph: ManifoldSolid, target: ManifoldSolid): ManifoldSolid | null {
@@ -230,67 +187,28 @@ export function createIntersectedGlyphSolidFromFont(
     normalizeHeight && !matchedFirst ? matchGlyphHeight(secondGlyph, firstGlyph) : null;
   const leftGlyph = matchedFirst ?? firstGlyph;
   const rightGlyph = matchedSecond ?? secondGlyph;
-  const leftBaseline = checkBaseline(firstCharacter, leftGlyph);
-  const rightBaseline = checkBaseline(secondCharacter, rightGlyph);
+  const leftBaseline = checkBaseline(leftGlyph);
+  const rightBaseline = checkBaseline(rightGlyph);
   using rotatedSecondGlyph = rightGlyph.rotate(0, rotatedGlyphYDegrees, 0);
   const intersection = leftGlyph.intersect(rotatedSecondGlyph);
 
-  // Detect disconnected components in the intersection result.
-  // decompose() splits the solid into topologically disconnected pieces.
-  // A component is only a problem for 3D printing if it's elevated above
-  // the baseplate (Y=0); components touching Y≈0 can be printed fine.
-  const components = intersection.decompose();
-  let floaterCount = 0;
   try {
-    if (components.length > 1) {
-      const baseplateTolerance = Math.max(EPSILON, intersection.tolerance());
-      const componentInfo = components.map((comp, i) => {
-        const box = comp.boundingBox();
-        return {
-          index: i,
-          volume: comp.volume(),
-          minY: box.min[1],
-          onBaseplate: box.min[1] <= baseplateTolerance,
-        };
-      });
-
-      // Sort by volume descending so the largest component is first
-      componentInfo.sort((a, b) => b.volume - a.volume);
-
-      const baseplateComponents = componentInfo.filter((c) => c.onBaseplate);
-      const floatingComponents = componentInfo.filter((c) => !c.onBaseplate);
-      floaterCount = floatingComponents.length;
-
-      if (floatingComponents.length > 0) {
-        console.warn('[font-glyph] Truly floating geometry in intersection', {
-          characters: `${firstCharacter}/${secondCharacter}`,
-          totalComponents: components.length,
-          baseplateComponents: baseplateComponents.length,
-          floatingComponents: floatingComponents.length,
-          floatingVolumes: floatingComponents.map((c) => c.volume.toFixed(2)),
-          floatingMinY: floatingComponents.map((c) => c.minY.toFixed(3)),
-        });
-      } else {
-        console.info('[font-glyph] Disconnected components all touch baseplate (printable)', {
-          characters: `${firstCharacter}/${secondCharacter}`,
-          componentCount: components.length,
-          volumes: componentInfo.map((c) => c.volume.toFixed(2)),
-        });
+    const components = intersection.decompose();
+    let hasFloaters = false;
+    try {
+      if (components.length > 1) {
+        const tolerance = Math.max(EPSILON, intersection.tolerance());
+        hasFloaters = components.some((component) => component.boundingBox().min[1] > tolerance);
+      }
+    } finally {
+      for (const component of components) {
+        component.delete();
       }
     }
-  } finally {
-    // Dispose decomposed components; they are copies, not the original intersection.
-    for (const comp of components) {
-      comp.delete();
-    }
+
+    return { solid: intersection, hasFloaters, leftBaseline, rightBaseline };
+  } catch (error) {
+    intersection.delete();
+    throw error;
   }
-
-  logMeshStats(`${firstCharacter}/${secondCharacter} intersection`, intersection.getMesh());
-
-  return {
-    solid: intersection,
-    floaterCount,
-    leftBaseline,
-    rightBaseline,
-  };
 }

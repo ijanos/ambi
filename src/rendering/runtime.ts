@@ -31,29 +31,20 @@ export type RenderingRuntime = {
 };
 
 export async function createRenderingRuntime(container: HTMLElement): Promise<RenderingRuntime> {
-  console.log('Initializing Manifold...');
   await initManifold();
-  console.log('Manifold initialized');
 
-  console.log('Initializing scene...');
   initScene(container);
-  console.log('Scene initialized');
 
   return {
     async renderIntersectedLetterPairs(wordLeft, wordRight, options, signal) {
       setCameraMode(options.cameraMode);
       setMaterialMode(options.materialMode);
 
-      console.log('Loading fonts...', {
-        fontIdLeft: options.fontIdLeft,
-        fontIdRight: options.fontIdRight,
-      });
       const [fontLeft, fontRight] = await Promise.all([
         loadFont(options.fontIdLeft),
         loadFont(options.fontIdRight),
       ]);
       if (signal.aborted) return;
-      console.log('Fonts loaded');
 
       const result = buildIntersectedLetterPairMeshInstances(
         fontLeft,

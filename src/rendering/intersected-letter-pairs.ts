@@ -26,25 +26,13 @@ export function buildIntersectedLetterPairMeshInstances(
   const sceneMeshYRotationRadians = (-wordAngle * Math.PI) / 360;
   const letterPairs = createLetterPairs(wordLeft, wordRight);
 
-  console.log('Creating intersected letter pairs...', {
-    wordLeft,
-    wordRight,
-    pairCount: letterPairs.length,
-    rotatedGlyphYDegrees: wordAngle,
-  });
-
   const floaterPairs: string[] = [];
   const descenderPairs: string[] = [];
   const elevatedPairs: string[] = [];
   const meshInstances = letterPairs.map(({ leftCharacter, rightCharacter }) => {
-    console.log('Creating intersected pair', {
-      leftCharacter,
-      rightCharacter,
-    });
-
     const {
       solid: intersection,
-      floaterCount,
+      hasFloaters,
       leftBaseline,
       rightBaseline,
     } = createIntersectedGlyphSolidFromFont(
@@ -59,7 +47,7 @@ export function buildIntersectedLetterPairMeshInstances(
     // using takes ownership of the solid for automatic disposal
     using _solid = intersection;
 
-    if (floaterCount > 0) {
+    if (hasFloaters) {
       floaterPairs.push(`${leftCharacter}/${rightCharacter}`);
     }
     if (leftBaseline.hasDescender || rightBaseline.hasDescender) {
@@ -73,10 +61,6 @@ export function buildIntersectedLetterPairMeshInstances(
       geometry: manifoldToThree(intersection.getMesh()),
       rotation: new Vector3(0, sceneMeshYRotationRadians, 0),
     };
-  });
-
-  console.log('Intersected letter pairs rendered', {
-    sceneMeshYRotationRadians,
   });
 
   return { meshInstances, floaterPairs, descenderPairs, elevatedPairs };
