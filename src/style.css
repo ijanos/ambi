@@ -408,28 +408,6 @@ p {
 }
 
 /* ==========================================================================
-   ORIENTATION WARNING
-   ========================================================================== */
-
-.orientation-warning {
-  display: none;
-}
-
-@media (orientation: portrait) {
-  .orientation-warning {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 16px;
-    background: var(--panel-bg);
-    border-bottom: 1px solid var(--border);
-    font-size: 0.8125rem;
-    color: var(--text);
-    text-align: center;
-  }
-}
-
-/* ==========================================================================
    DIALOG COMPONENT (shared)
    ========================================================================== */
 
@@ -769,23 +747,35 @@ p {
   }
 }
 
+.mobile-header,
 .embedded .sidebar > img,
-.embedded .sidebar > .subtitle,
-.embedded .orientation-warning {
+.embedded .sidebar > .subtitle {
   display: none;
 }
 
-@media (max-width: 680px) {
-  .embedded #app {
+@media (max-width: 680px), (orientation: portrait) and (max-width: 1024px) {
+  body:not(.embedded) > .mobile-header {
+    display: flex;
+    justify-content: center;
+    padding: 8px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar > img {
+    display: none;
+  }
+
+  #app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 45% 55%;
   }
 
-  .embedded .viewport {
+  .viewport {
     grid-row: 1;
   }
 
-  .embedded .sidebar {
+  .sidebar {
     border-top: 1px solid var(--border);
     border-right: 0;
   }
