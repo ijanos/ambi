@@ -154,26 +154,17 @@ async function main() {
       }
     };
 
-    controlsPanel.onWordsChange(() => {
+    const scheduleRender = () => {
       activeRender?.abort();
       window.clearTimeout(typingTimer);
       if (syncActionState()) {
         typingTimer = window.setTimeout(() => void renderFromInputs(), 250);
       }
-    });
-    controlsPanel.onWordAngleInput(syncActionState);
-    controlsPanel.onWordAngleChange(() => {
-      void renderFromInputs();
-    });
-    controlsPanel.onLetterSpacingInput(syncActionState);
-    controlsPanel.onLetterSpacingChange(() => {
-      void renderFromInputs();
-    });
-    controlsPanel.onFontChange(() => void renderFromInputs());
-    controlsPanel.onBaseSettingsInput(syncActionState);
-    controlsPanel.onBaseSettingsChange(() => {
-      void renderFromInputs();
-    });
+    };
+
+    controlsPanel.onWordsChange(scheduleRender);
+    controlsPanel.onGeometryInput(syncActionState);
+    controlsPanel.onGeometryChange(() => void renderFromInputs());
     controlsPanel.onCameraModeChange((cameraMode) => {
       void getRenderingRuntime().then((runtime) => {
         runtime.setCameraMode(cameraMode);

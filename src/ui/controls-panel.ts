@@ -319,25 +319,22 @@ export class ControlsPanel {
     });
   }
 
-  onLetterSpacingInput(handler: () => void): void {
+  onGeometryInput(handler: () => void): void {
     this.#letterSpacingInput.addEventListener('input', handler);
-  }
-
-  onLetterSpacingChange(handler: () => void): void {
-    this.#letterSpacingInput.addEventListener('change', handler);
-  }
-
-  onWordAngleInput(handler: () => void): void {
     this.#wordAngleInput.addEventListener('input', handler);
+    this.#normalizeHeightInput.addEventListener('input', handler);
+    this.#baseEnabledInput.addEventListener('input', handler);
+    this.#baseHeightInput.addEventListener('input', handler);
   }
 
-  onWordAngleChange(handler: () => void): void {
+  onGeometryChange(handler: () => void): void {
+    this.#letterSpacingInput.addEventListener('change', handler);
     this.#wordAngleInput.addEventListener('change', handler);
-  }
-
-  onFontChange(handler: () => void): void {
     this.#fontSelectLeft.addEventListener('change', handler);
     this.#fontSelectRight.addEventListener('change', handler);
+    this.#normalizeHeightInput.addEventListener('change', handler);
+    this.#baseEnabledInput.addEventListener('change', handler);
+    this.#baseHeightInput.addEventListener('change', handler);
   }
 
   onCameraModeChange(handler: (cameraMode: CameraMode) => void): void {
@@ -350,18 +347,6 @@ export class ControlsPanel {
     this.#materialModeSelect.addEventListener('change', () => {
       handler(parseMaterialMode(this.#materialModeSelect.value));
     });
-  }
-
-  onBaseSettingsInput(handler: () => void): void {
-    this.#normalizeHeightInput.addEventListener('input', handler);
-    this.#baseEnabledInput.addEventListener('input', handler);
-    this.#baseHeightInput.addEventListener('input', handler);
-  }
-
-  onBaseSettingsChange(handler: () => void): void {
-    this.#normalizeHeightInput.addEventListener('change', handler);
-    this.#baseEnabledInput.addEventListener('change', handler);
-    this.#baseHeightInput.addEventListener('change', handler);
   }
 
   onDownload(handler: () => void): void {
