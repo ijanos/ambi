@@ -768,3 +768,25 @@ p {
     transform: scale(1.4);
   }
 }
+
+.embedded .sidebar > img,
+.embedded .sidebar > .subtitle,
+.embedded .orientation-warning {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .embedded #app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 45% 55%;
+  }
+
+  .embedded .viewport {
+    grid-row: 1;
+  }
+
+  .embedded .sidebar {
+    border-top: 1px solid var(--border);
+    border-right: 0;
+  }
+}

@@ -210,7 +210,9 @@ async function main() {
     else console.error(error);
   }
 
-  window.addEventListener('beforeunload', () => {
+  window.addEventListener('pagehide', (event) => {
+    // A page in the back-forward cache resumes with this same renderer and controls.
+    if (event.persisted) return;
     renderingRuntime?.dispose();
   });
 }

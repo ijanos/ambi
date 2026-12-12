@@ -1,182 +1,173 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <link rel="stylesheet" href="/src/style.css">
+    <link rel="stylesheet" href="/src/landing.css">
     <meta charset="UTF-8">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ambi - 3D Printable Text &amp; Ambigram Generator</title>
+    <title>Free 3D Ambigram Generator for 3D Printing | Ambi</title>
     <meta
       name="description"
-      content="Turn two words into a 3D printable text ambigram. Customize fonts, preview it in your browser, and download an STL file for 3D printing."
+      content="Create a 3D ambigram from two words for free. Preview both angles, choose fonts and download an STL file for 3D printing."
     >
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://ambi3d.com">
+    <link rel="canonical" href="https://ambi3d.com/">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16171d">
-    <meta property="og:title" content="Ambi – 3D Printable Text &amp; Ambigram Generator">
+    <meta property="og:title" content="Free 3D Ambigram Generator for 3D Printing | Ambi">
     <meta
       property="og:description"
-      content="Turn two words into a 3D printable text ambigram. Customize fonts, preview it in your browser, and download an STL file for 3D printing."
+      content="Create a 3D ambigram from two words for free. Preview both angles, choose fonts and download an STL file for 3D printing."
     >
-    <meta property="og:url" content="https://ambi3d.com">
+    <meta property="og:url" content="https://ambi3d.com/">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="/ambi.svg">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Ambi – 3D Printable Text &amp; Ambigram Generator">
+    <meta property="og:image" content="https://ambi3d.com/ambi-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="One 3D model reads HELLO from one angle and WORLD from another.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free 3D Ambigram Generator for 3D Printing | Ambi">
     <meta
       name="twitter:description"
-      content="Turn two words into a 3D printable text ambigram. Customize fonts, preview it in your browser, and download an STL file for 3D printing."
+      content="Create a 3D ambigram from two words for free. Preview both angles, choose fonts and download an STL file for 3D printing."
     >
-    <meta name="twitter:image" content="/favicon.svg">
+    <meta name="twitter:image" content="https://ambi3d.com/ambi-preview.png">
+    <meta name="twitter:image:alt" content="One 3D model reads HELLO from one angle and WORLD from another.">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Ambi",
+        "url": "https://ambi3d.com/",
+        "image": "https://ambi3d.com/ambi-preview.png",
+        "description": "Create a 3D ambigram from two words and export an STL file for 3D printing.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript, WebGL 2 and WebAssembly.",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
-    <div id="orientation-warning" class="orientation-warning" aria-live="polite">
-      Rotate your device to landscape for the best experience.
-    </div>
-    <div id="app">
-      <aside class="sidebar">
-        <img src="/ambi.svg" alt="Ambi logo">
-        <p class="subtitle">3D Ambigram generator</p>
-        <form id="controls-form" class="controls-form">
-          <div class="form-group">
-            <label for="word1" id="word1-label">Word 1</label>
-            <input type="text" id="word1" name="word1">
-          </div>
-          <div class="form-group">
-            <label for="word2" id="word2-label">Word 2</label>
-            <input type="text" id="word2" name="word2">
-          </div>
-          <div class="form-group">
-            <label for="word-angle" id="word-angle-label">Word angle (90°)</label>
-            <input type="range" id="word-angle" name="word-angle" min="30" max="150" step="1" value="90">
-          </div>
-          <div class="form-group">
-            <label for="letter-spacing">Letter spacing</label>
-            <input type="range" id="letter-spacing" name="letter-spacing" min="0" max="200" step="1" value="50">
-          </div>
-          <div class="form-group">
-            <label for="font-selector">Font 1</label>
-            <div class="font-select-row">
-              <select id="font-selector" name="font"></select>
-              <button
-                type="button"
-                class="glyph-btn"
-                id="glyph-btn-1"
-                title="Show available glyphs"
-                aria-label="Show available glyphs for Font 1"
-              >
-                Aa
-              </button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="font-selector-2">Font 2</label>
-            <div class="font-select-row">
-              <select id="font-selector-2" name="font-2"></select>
-              <button
-                type="button"
-                class="glyph-btn"
-                id="glyph-btn-2"
-                title="Show available glyphs"
-                aria-label="Show available glyphs for Font 2"
-              >
-                Aa
-              </button>
-            </div>
-          </div>
-          <button type="button" class="action-btn" id="font-preview-btn">Preview fonts</button>
-          <div class="form-group checkbox-group height-control">
-            <input type="checkbox" aria-describedby="height-tip" id="normalize-height" name="normalize-height">
-            <label for="normalize-height">Match glyph heights</label>
-            <span id="height-tip" role="tooltip">
-              <svg viewBox="0 0 120 52" width="120" height="52" aria-hidden="true">
-                <path d="M8 44h104" stroke="currentColor" opacity=".35" />
-                <g
-                  transform="translate(36 44)"
-                  fill="currentColor"
-                  font-family="serif"
-                  font-size="48"
-                  text-anchor="middle"
-                >
-                  <text class="height-example">a</text>
-                  <text x="48">A</text>
-                </g>
-              </svg>
-              The shorter glyph grows proportionally to match. Result might look funky. Use when letters are cut off.
-            </span>
-          </div>
-          <div class="form-group checkbox-group">
-            <input type="checkbox" id="base-enabled" name="base-enabled" checked>
-            <label for="base-enabled">Enable Base</label>
-          </div>
-          <div class="form-group" id="base-height-group">
-            <label for="base-height" id="base-height-label">Base Height (15)</label>
-            <input type="range" id="base-height" name="base-height" min="2" max="50" step="1" value="20">
-          </div>
-          <div id="validation-message" class="validation-message" aria-live="polite"></div>
-          <button type="button" id="download-stl-btn" disabled class="action-btn">Download STL</button>
-          <button type="button" id="share-btn" disabled class="action-btn">Share</button>
-          <div class="settings-separator">Settings</div>
-          <div class="form-group">
-            <label for="camera-mode">Camera</label>
-            <select id="camera-mode" name="camera-mode">
-              <option value="perspective" selected>Perspective</option>
-              <option value="orthographic">Orthographic</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="material-mode">Mesh Material</label>
-            <select id="material-mode" name="material-mode">
-              <option value="base-color" selected>Base Color</option>
-              <option value="normal-vectors">Normal Vectors</option>
-              <option value="wireframe">Wireframe</option>
-            </select>
-          </div>
-        </form>
-        <footer>
-          <div class="footer-links">
-            <a href="mailto:feedback@ambi3d.com">Email feedback</a>
-            <a href="https://github.com/ijanos/ambi">Ambi on GitHub</a>
-          </div>
-          <p class="license-note">
-            Your generated STL files and 3D prints are free to use, share, remix, and sell. No permission needed (<a
-              href="https://creativecommons.org/publicdomain/zero/1.0/deed.en"
-              >CC0</a
-            >). Attribution appreciated, but never required.
+    <script>
+    'use strict';
+    // Shared designs used to live at the site root.
+    if (location.hash.includes('&')) location.replace(`/app/${location.search}${location.hash}`);
+    </script>
+    <header>
+      <img src="/ambi.svg" width="116" alt="Ambi">
+      <a href="/app/" id="open-editor">Open full editor <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <h1>Give text some <em>perspective</em></h1>
+      <p>
+        One 3D model reads HELLO from one angle and WORLD from another. Customize the fonts, drag the model left and
+        right to preview both views and download an STL file for free.
+      </p>
+      <iframe src="/app/" title="Ambi 3D ambigram editor" allow="clipboard-write"></iframe>
+      <section>
+        <h2>What is a 3D ambigram?</h2>
+        <p>
+          A 3D ambigram is a single object that spells different words depending on where you stand. In the
+          <a href="/app/#HELLO&amp;WORLD">HELLO and WORLD example</a>, turn the model a quarter turn to watch the H
+          become a W.
+        </p>
+        <p>
+          Ambi pairs the letters in order. It gives each letter depth, turns the two shapes to face different directions
+          and keeps only the material they have in common.
+        </p>
+        <h2>How to make and print your ambigram</h2>
+        <ol>
+          <li>
+            Pick two words with the same number of characters. Try
+            <a href="/app/#SUN&amp;SEA">SUN and SEA</a> or <a href="/app/#LOVE&amp;HOME">LOVE and HOME</a>.
+          </li>
+          <li>
+            Drag the preview to check each word. Increase the spacing if letters overlap. Try a bolder font if a stroke
+            looks too thin.
+          </li>
+          <li>Decide on the height of the base that connects the letters.</li>
+          <li>
+            Choose <strong>Download STL</strong>. Open the file in your slicer to check the size, preview the layers and
+            decide where you need supports.
+          </li>
+        </ol>
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>Why do the words need to be the same length?</summary>
+          <p>
+            Each position makes one solid from two characters. An extra letter would have no partner in the other view.
+            Get creative with punctuation or symbols your font supports. For example, add an exclamation mark to pair
+            GO! with RUN.
           </p>
-        </footer>
-      </aside>
-      <main class="viewport" id="viewer" aria-busy="true">
-        <div class="viewer-loader" id="viewer-loader" role="status" aria-live="polite" aria-label="Loading 3D scene">
-          <svg class="viewer-loader-svg" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">
-            <circle cx="24" cy="24" r="18" class="viewer-loader-track" />
-            <path d="M24 6a18 18 0 0 1 18 18" class="viewer-loader-head" />
-          </svg>
-        </div>
-        <noscript>
-          <style>
-          #viewer-loader {
-            display: none;
-          }
-          </style>
-          <div class="viewer-loader" role="alert" aria-label="JavaScript required">
-            <p>JavaScript and WebGL are required for this application.</p>
-          </div>
-        </noscript>
-      </main>
-    </div>
-    <script type="module" src="/src/main.ts"></script>
-    <dialog class="dialog glyph-dialog" id="font-preview" aria-labelledby="font-preview-title">
-      <div class="dialog-header">
-        <div class="dialog-header-row">
-          <h2 class="dialog-title" id="font-preview-title">Font preview</h2>
-          <form method="dialog">
-            <button type="submit" class="dialog-close" aria-label="Close font preview">✕</button>
-          </form>
-        </div>
-      </div>
-      <div class="glyph-dialog-body" id="font-preview-words"></div>
-    </dialog>
+        </details>
+        <details>
+          <summary>Can I use a different font for each word?</summary>
+          <p>
+            Yes. Choose a typeface for each word using Font 1 and Font 2. Use Preview fonts to compare options with your
+            text.
+          </p>
+        </details>
+        <details>
+          <summary>What should I do if part of a letter floats?</summary>
+          <p>
+            Check the letter pair in the warning. Try a bolder font for either word or switch a lowercase letter like i
+            to uppercase to remove the separate dot. A base only connects parts that touch it.
+          </p>
+          <p>
+            You can add a small bridge between the floating piece and the rest of the letter in a 3D editor such as
+            <a href="https://www.tinkercad.com/">Tinkercad</a>. Some slicers also let you add shapes to connect parts or
+            generate temporary supports for printing. If the piece needs to stay attached after you remove the supports,
+            give it a permanent connection.
+          </p>
+          <p>Check both views for readability and preview the layers in your slicer before printing.</p>
+        </details>
+        <details>
+          <summary>Can I use my ambigram in a custom 3D model?</summary>
+          <p>
+            Yes. Turn off <strong>Enable Base</strong> before exporting the STL to use the letters as building blocks.
+            Each block pairs one character from each word.
+          </p>
+          <p>
+            Import the STL into a 3D editor such as <a href="https://www.tinkercad.com/">Tinkercad</a>. To arrange the
+            letters individually, use an editor that can split the STL into separate parts. Add the letters to a desk
+            sign, design your own base or build them into a personalized nameplate.
+          </p>
+        </details>
+        <details>
+          <summary>How can I add texture to my ambigram?</summary>
+          <p>
+            Download your STL file and open it in <a href="https://bumpmesh.com/">BumpMesh</a>. Add a surface texture,
+            preview both words for readability and export the textured model for printing.
+          </p>
+        </details>
+        <details>
+          <summary>Can I sell the models I create with Ambi?</summary>
+          <p>
+            Yes. You can sell both the STL files you generate with Ambi and the physical prints you make from them. Ambi
+            releases its generated models under
+            <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>. No permission or attribution is
+            required by Ambi.
+          </p>
+        </details>
+        <details>
+          <summary>Can I share a design without printing it?</summary>
+          <p>
+            Yes. Choose Share and copy the link. Anyone with the link can open the design in the editor and rotate it in
+            their browser.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>Last updated <time datetime="%BUILD_DATE_ISO%">%BUILD_DATE%</time></footer>
+    <script>
+    'use strict';
+    const editor = document.querySelector('iframe');
+    const link = document.querySelector('#open-editor');
+    link.addEventListener('click', () => {
+      link.href = `/app/${editor.contentWindow.location.hash}`;
+    });
+    </script>
   </body>
 </html>

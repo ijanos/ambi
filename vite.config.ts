@@ -42,8 +42,21 @@ function fontCatalogPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [fontCatalogPlugin()],
+  plugins: [
+    fontCatalogPlugin(),
+    {
+      name: 'build-date',
+      transformIndexHtml(html) {
+        const date = new Date();
+        const label = date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+        return html
+          .replace('%BUILD_DATE_ISO%', date.toISOString().slice(0, 10))
+          .replace('%BUILD_DATE%', label);
+      },
+    },
+  ],
   build: {
+    rolldownOptions: { input: ['index.html', 'app/index.html'] },
     // Three.js + Manifold JS glue = ~620 kB; not splittable
     chunkSizeWarningLimit: 700,
   },
