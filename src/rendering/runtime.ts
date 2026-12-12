@@ -8,14 +8,10 @@ import {
   exportGlyphGroupBinaryStl,
   initScene,
   setCameraMode,
-  setGlyphGap,
   setMaterialMode,
-  setMeshInstances,
+  setMeshes,
 } from '../viewer/scene';
-import {
-  type BuildResult,
-  buildIntersectedLetterPairMeshInstances,
-} from './intersected-letter-pairs';
+import { type BuildResult, buildIntersectedLetterPairGeometries } from './intersected-letter-pairs';
 
 export type RenderingRuntime = {
   renderIntersectedLetterPairs(
@@ -46,7 +42,7 @@ export async function createRenderingRuntime(container: HTMLElement): Promise<Re
       ]);
       if (signal.aborted) return;
 
-      const result = buildIntersectedLetterPairMeshInstances(
+      const result = buildIntersectedLetterPairGeometries(
         fontLeft,
         fontRight,
         wordLeft,
@@ -54,8 +50,7 @@ export async function createRenderingRuntime(container: HTMLElement): Promise<Re
         options.wordAngle,
         options.normalizeHeight,
       );
-      setGlyphGap(options.letterSpacing);
-      setMeshInstances(result.meshInstances, {
+      setMeshes(result.geometries, result.rotationY, options.letterSpacing, {
         enabled: options.baseEnabled,
         height: options.baseHeight,
       });

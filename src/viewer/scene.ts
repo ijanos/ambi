@@ -37,12 +37,6 @@ const wireframeMaterial = new THREE.MeshStandardMaterial({
 let currentCameraMode: CameraMode = 'perspective';
 let currentMaterialMode: MaterialMode = 'base-color';
 let orthographicFrustumHeight = DEFAULT_ORTHOGRAPHIC_FRUSTUM_HEIGHT;
-let glyphGap = DEFAULT_GLYPH_GAP;
-
-export interface MeshInstance {
-  geometry: THREE.BufferGeometry;
-  rotation?: THREE.Vector3;
-}
 
 function getGlyphMaterial(mode: MaterialMode): THREE.Material {
   if (mode === 'normal-vectors') return normalMaterial;
@@ -182,9 +176,10 @@ function clearMeshes() {
   }
 }
 
-function layoutMeshes() {
+function layoutMeshes(letterSpacing: number) {
   if (meshes.length === 0) return;
 
+  const glyphGap = Number.isFinite(letterSpacing) ? Math.max(0, letterSpacing) : DEFAULT_GLYPH_GAP;
   const widths = meshes.map((mesh) => {
     mesh.geometry.computeBoundingBox();
     const box = mesh.geometry.boundingBox;
@@ -230,24 +225,24 @@ function frameMeshes() {
   controls.update();
 }
 
-export function setMeshInstances(
-  instances: MeshInstance[],
+export function setMeshes(
+  geometries: THREE.BufferGeometry[],
+  rotationY: number,
+  letterSpacing: number,
   baseOptions?: { enabled: boolean; height: number },
 ) {
   clearMeshes();
 
-  meshes = instances.map(({ geometry, rotation }) => {
+  meshes = geometries.map((geometry) => {
     const mesh = new THREE.Mesh(geometry, getGlyphMaterial(currentMaterialMode));
 
-    if (rotation) {
-      mesh.rotation.setFromVector3(rotation);
-    }
+    mesh.rotation.y = rotationY;
 
     glyphGroup.add(mesh);
     return mesh;
   });
 
-  layoutMeshes();
+  layoutMeshes(letterSpacing);
 
   if (baseOptions?.enabled && meshes.length > 0) {
     const box = new THREE.Box3();
@@ -283,10 +278,6 @@ export function setMeshInstances(
   }
 
   frameMeshes();
-}
-
-export function setGlyphGap(nextGlyphGap: number) {
-  glyphGap = Number.isFinite(nextGlyphGap) ? Math.max(0, nextGlyphGap) : DEFAULT_GLYPH_GAP;
 }
 
 export function exportGlyphGroupBinaryStl(): DataView<ArrayBuffer> {

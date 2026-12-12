@@ -1,12 +1,12 @@
-import { Vector3 } from 'three';
+import type { BufferGeometry } from 'three';
 import type { Font } from 'three/addons/loaders/FontLoader.js';
 import { createIntersectedGlyphSolidFromFont } from '../geometry/font-glyph';
 import { manifoldToThree } from '../viewer/mesh-bridge';
-import type { MeshInstance } from '../viewer/scene';
 import { createLetterPairs } from '../word-pairs';
 
 export type BuildResult = {
-  meshInstances: MeshInstance[];
+  geometries: BufferGeometry[];
+  rotationY: number;
   /** Character pairs (e.g. "L/R") where floating intersection geometry was detected. */
   floaterPairs: string[];
   /** Character pairs where one or both glyph outlines extend below the baseline. */
@@ -15,7 +15,7 @@ export type BuildResult = {
   elevatedPairs: string[];
 };
 
-export function buildIntersectedLetterPairMeshInstances(
+export function buildIntersectedLetterPairGeometries(
   fontLeft: Font,
   fontRight: Font,
   wordLeft: string,
@@ -23,13 +23,13 @@ export function buildIntersectedLetterPairMeshInstances(
   wordAngle: number,
   normalizeHeight: boolean,
 ): BuildResult {
-  const sceneMeshYRotationRadians = (-wordAngle * Math.PI) / 360;
+  const rotationY = (-wordAngle * Math.PI) / 360;
   const letterPairs = createLetterPairs(wordLeft, wordRight);
 
   const floaterPairs: string[] = [];
   const descenderPairs: string[] = [];
   const elevatedPairs: string[] = [];
-  const meshInstances = letterPairs.map(({ leftCharacter, rightCharacter }) => {
+  const geometries = letterPairs.map(({ leftCharacter, rightCharacter }) => {
     const {
       solid: intersection,
       hasFloaters,
@@ -57,11 +57,8 @@ export function buildIntersectedLetterPairMeshInstances(
       elevatedPairs.push(`${leftCharacter}/${rightCharacter}`);
     }
 
-    return {
-      geometry: manifoldToThree(intersection.getMesh()),
-      rotation: new Vector3(0, sceneMeshYRotationRadians, 0),
-    };
+    return manifoldToThree(intersection.getMesh());
   });
 
-  return { meshInstances, floaterPairs, descenderPairs, elevatedPairs };
+  return { geometries, rotationY, floaterPairs, descenderPairs, elevatedPairs };
 }
