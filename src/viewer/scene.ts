@@ -4,6 +4,7 @@ import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { createChamferedBaseSolid } from '../geometry/base';
 import type { CameraMode, MaterialMode } from '../types';
 import { manifoldToThree } from './mesh-bridge';
+import { WebGLRendererError } from './renderer-error';
 
 let scene: THREE.Scene;
 let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
@@ -104,7 +105,11 @@ export function initScene(container: HTMLElement) {
 
   camera = perspectiveCamera;
 
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch (cause) {
+    throw new WebGLRendererError('Could not create the WebGL renderer', { cause });
+  }
   renderer.setSize(width, height);
   renderer.setPixelRatio(window.devicePixelRatio);
   container.appendChild(renderer.domElement);

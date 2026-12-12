@@ -14,48 +14,39 @@ import { DEFAULT_FONT_ID, FONT_OPTIONS } from './fonts/catalog.generated';
 import type { RenderingRuntime } from './rendering/runtime';
 import { ControlsPanel } from './ui/controls-panel';
 import { decodeState, encodeState } from './url-state';
+import { WebGLRendererError } from './viewer/renderer-error';
 
 const DEFAULT_WORD_LEFT = 'HELLO';
 const DEFAULT_WORD_RIGHT = 'WORLD';
 
-function isWebGLAvailable(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
-    return !!gl;
-  } catch {
-    return false;
-  }
-}
-
-function showWebGlUnavailableWarning(container: HTMLElement): void {
+function showInitializationError(container: HTMLElement, error: unknown): void {
+  console.error('Error during initialization:', error);
   const loader = container.querySelector('#viewer-loader');
-  loader?.remove();
+  if (!loader) return;
 
-  const warning = document.createElement('div');
-  warning.className = 'viewer-loader';
-  warning.setAttribute('role', 'alert');
-  warning.setAttribute('aria-label', 'WebGL unavailable');
-  warning.innerHTML =
-    '<p>JavaScript is enabled, but WebGL is not available. WebGL is required for this application.</p>';
-  container.append(warning);
+  const webGlUnavailable = error instanceof WebGLRendererError;
+  const message = document.createElement('p');
+  message.textContent = webGlUnavailable
+    ? 'JavaScript is enabled, but WebGL is not available. WebGL is required for this application.'
+    : 'The 3D viewer could not start. Please reload the page to try again.';
+  loader.setAttribute('role', 'alert');
+  loader.setAttribute(
+    'aria-label',
+    webGlUnavailable ? 'WebGL unavailable' : 'Viewer initialization failed',
+  );
+  loader.replaceChildren(message);
 
   container.classList.remove('is-ready');
   container.setAttribute('aria-busy', 'false');
 }
 
 async function main() {
-  let disposeRenderingRuntime: (() => void) | undefined;
+  let renderingRuntime: RenderingRuntime | undefined;
+  const viewerContainer = document.getElementById('viewer');
 
   try {
-    const viewerContainer = document.getElementById('viewer');
     if (!viewerContainer) {
       throw new Error('Viewer container not found');
-    }
-
-    if (!isWebGLAvailable()) {
-      showWebGlUnavailableWarning(viewerContainer);
-      return;
     }
 
     const controlsPanel = new ControlsPanel({
@@ -68,20 +59,23 @@ async function main() {
     const defaultUrlState = controlsPanel.getState();
     controlsPanel.applyState(decodeState(location.hash, defaultUrlState));
 
-    let renderingRuntimePromise: Promise<RenderingRuntime> | undefined;
+    let renderingRuntimePromise: Promise<RenderingRuntime | undefined> | undefined;
 
     let lastBasename: string | undefined;
     let lastRenderedFingerprint: string | undefined;
 
     const getRenderingRuntime = () => {
       if (!renderingRuntimePromise) {
-        renderingRuntimePromise = import('./rendering/runtime').then(
-          async ({ createRenderingRuntime }) => {
+        renderingRuntimePromise = import('./rendering/runtime')
+          .then(async ({ createRenderingRuntime }) => {
             const runtime = await createRenderingRuntime(viewerContainer);
-            disposeRenderingRuntime = runtime.dispose;
+            renderingRuntime = runtime;
             return runtime;
-          },
-        );
+          })
+          .catch((error) => {
+            showInitializationError(viewerContainer, error);
+            return undefined;
+          });
       }
 
       return renderingRuntimePromise;
@@ -117,9 +111,9 @@ async function main() {
         viewerContainer.setAttribute('aria-busy', 'true');
         syncActionState();
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-        const renderingRuntime = await getRenderingRuntime();
-        if (controller.signal.aborted) return;
-        const result = await renderingRuntime.renderIntersectedLetterPairs(
+        const runtime = await getRenderingRuntime();
+        if (!runtime || controller.signal.aborted) return;
+        const result = await runtime.renderIntersectedLetterPairs(
           validation.normalizedWordLeft,
           validation.normalizedWordRight,
           toRenderSettings(state),
@@ -147,7 +141,7 @@ async function main() {
       } finally {
         if (activeRender === controller) {
           activeRender = undefined;
-          viewerContainer.classList.add('is-ready');
+          viewerContainer.classList.toggle('is-ready', !!renderingRuntime);
           viewerContainer.setAttribute('aria-busy', 'false');
           syncActionState();
         }
@@ -167,12 +161,12 @@ async function main() {
     controlsPanel.onGeometryChange(() => void renderFromInputs());
     controlsPanel.onCameraModeChange((cameraMode) => {
       void getRenderingRuntime().then((runtime) => {
-        runtime.setCameraMode(cameraMode);
+        runtime?.setCameraMode(cameraMode);
       });
     });
     controlsPanel.onMaterialModeChange((materialMode) => {
       void getRenderingRuntime().then((runtime) => {
-        runtime.setMaterialMode(materialMode);
+        runtime?.setMaterialMode(materialMode);
       });
     });
     controlsPanel.onDownload(() => {
@@ -182,7 +176,7 @@ async function main() {
 
       const fileBasename = lastBasename;
       void getRenderingRuntime().then((runtime) => {
-        runtime.downloadStl(fileBasename);
+        runtime?.downloadStl(fileBasename);
       });
     });
     controlsPanel.onShare(() => {
@@ -207,14 +201,12 @@ async function main() {
 
     await renderFromInputs(true);
   } catch (error) {
-    console.error('Error during initialization:', error);
-    if (error instanceof Error) {
-      console.error('Stack trace:', error.stack);
-    }
+    if (viewerContainer) showInitializationError(viewerContainer, error);
+    else console.error(error);
   }
 
   window.addEventListener('beforeunload', () => {
-    disposeRenderingRuntime?.();
+    renderingRuntime?.dispose();
   });
 }
 
