@@ -87,29 +87,34 @@ async function main() {
     let activeRender: AbortController | undefined;
     let typingTimer: number | undefined;
 
-    const syncActionState = () => {
-      const { isValid } = controlsPanel.syncValidation();
-      const needsRender = geometryFingerprint(controlsPanel.getState()) !== lastRenderedFingerprint;
+    const readInputs = () => {
+      const validation = controlsPanel.syncValidation();
+      const state = controlsPanel.getState();
+      return { validation, state, fingerprint: geometryFingerprint(state) };
+    };
+
+    const syncActionState = ({ validation, fingerprint }: ReturnType<typeof readInputs>) => {
+      const needsRender = fingerprint !== lastRenderedFingerprint;
       controlsPanel.setActionButtonsDisabled(
-        !isValid || needsRender || !!activeRender,
+        !validation.isValid || needsRender || !!activeRender,
         !!activeRender,
       );
-      return isValid && needsRender;
+      return validation.isValid && needsRender;
     };
 
     const renderFromInputs = async (skipHashWrite = false) => {
       window.clearTimeout(typingTimer);
       activeRender?.abort();
       const controller = new AbortController();
-      const validation = controlsPanel.syncValidation();
-      const state = controlsPanel.getState();
+      const inputs = readInputs();
+      const { validation, state, fingerprint } = inputs;
 
       activeRender = controller;
       try {
         if (!validation.isValid) return;
         viewerContainer.classList.remove('is-ready');
         viewerContainer.setAttribute('aria-busy', 'true');
-        syncActionState();
+        syncActionState(inputs);
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
         const runtime = await getRenderingRuntime();
         if (!runtime || controller.signal.aborted) return;
@@ -131,7 +136,7 @@ async function main() {
           validation.normalizedWordLeft,
           validation.normalizedWordRight,
         );
-        lastRenderedFingerprint = geometryFingerprint(state);
+        lastRenderedFingerprint = fingerprint;
 
         if (!skipHashWrite) {
           history.pushState(null, '', `#${encodeState(state)}`);
@@ -143,7 +148,7 @@ async function main() {
           activeRender = undefined;
           viewerContainer.classList.toggle('is-ready', !!renderingRuntime);
           viewerContainer.setAttribute('aria-busy', 'false');
-          syncActionState();
+          syncActionState(validation.isValid ? readInputs() : inputs);
         }
       }
     };
@@ -151,13 +156,13 @@ async function main() {
     const scheduleRender = () => {
       activeRender?.abort();
       window.clearTimeout(typingTimer);
-      if (syncActionState()) {
+      if (syncActionState(readInputs())) {
         typingTimer = window.setTimeout(() => void renderFromInputs(), 250);
       }
     };
 
     controlsPanel.onWordsChange(scheduleRender);
-    controlsPanel.onGeometryInput(syncActionState);
+    controlsPanel.onGeometryInput(() => syncActionState(readInputs()));
     controlsPanel.onGeometryChange(() => void renderFromInputs());
     controlsPanel.onCameraModeChange((cameraMode) => {
       void getRenderingRuntime().then((runtime) => {
