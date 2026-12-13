@@ -36,6 +36,41 @@ function requireElement<T extends Element>(selector: string, ctor: new (...args:
   return element as T;
 }
 
+// Keep slider values in the integer units used by shared links.
+function bindRange(range: HTMLInputElement, scale: number) {
+  const field = requireElement(`#${range.id}-value`, HTMLInputElement);
+  field.min = String(Number(range.min) / scale);
+  field.max = String(Number(range.max) / scale);
+  field.step = String(Number(range.step) / scale);
+  const sync = () => {
+    const fraction =
+      (range.valueAsNumber - Number(range.min)) / (Number(range.max) - Number(range.min));
+    range.style.setProperty('--fill', `${fraction * 100}%`);
+    field.disabled = range.disabled;
+    field.value = (range.valueAsNumber / scale).toFixed(scale === 1 ? 0 : 1);
+    range.setAttribute('aria-valuetext', scale === 1 ? `${field.value} degrees` : field.value);
+  };
+  range.addEventListener('input', sync);
+  field.addEventListener('change', () => {
+    const previous = range.value;
+    if (Number.isFinite(field.valueAsNumber))
+      range.valueAsNumber = Math.round(field.valueAsNumber * scale);
+    sync();
+    if (range.value !== previous) {
+      range.dispatchEvent(new Event('input'));
+      range.dispatchEvent(new Event('change'));
+    }
+  });
+  field.addEventListener('blur', sync);
+  field.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      field.blur();
+    }
+  });
+  return sync;
+}
+
 function formatWordLabel(baseLabel: string, letterCount: number): string {
   const unit = letterCount === 1 ? 'letter' : 'letters';
   return `${baseLabel} (${letterCount} ${unit})`;
@@ -61,7 +96,6 @@ export class ControlsPanel {
   #wordLeftLabel: HTMLLabelElement;
   #wordRightLabel: HTMLLabelElement;
   #wordAngleInput: HTMLInputElement;
-  #wordAngleLabel: HTMLLabelElement;
   #letterSpacingInput: HTMLInputElement;
   #fontSelectLeft: HTMLSelectElement;
   #fontSelectRight: HTMLSelectElement;
@@ -73,10 +107,10 @@ export class ControlsPanel {
   #normalizeHeightInput: HTMLInputElement;
   #baseEnabledInput: HTMLInputElement;
   #baseHeightInput: HTMLInputElement;
-  #baseHeightLabel: HTMLLabelElement;
 
   #options: ControlsPanelOptions;
   #syncing = false;
+  #syncRanges: () => void;
   #mixedCaseWarning: HTMLDivElement;
   #geometryWarning: HTMLDivElement;
 
@@ -91,7 +125,6 @@ export class ControlsPanel {
     this.#wordLeftLabel = requireElement('#word1-label', HTMLLabelElement);
     this.#wordRightLabel = requireElement('#word2-label', HTMLLabelElement);
     this.#wordAngleInput = requireElement('#word-angle', HTMLInputElement);
-    this.#wordAngleLabel = requireElement('#word-angle-label', HTMLLabelElement);
     this.#letterSpacingInput = requireElement('#letter-spacing', HTMLInputElement);
     this.#fontSelectLeft = requireElement('#font-selector', HTMLSelectElement);
     this.#fontSelectRight = requireElement('#font-selector-2', HTMLSelectElement);
@@ -103,7 +136,6 @@ export class ControlsPanel {
     this.#normalizeHeightInput = requireElement('#normalize-height', HTMLInputElement);
     this.#baseEnabledInput = requireElement('#base-enabled', HTMLInputElement);
     this.#baseHeightInput = requireElement('#base-height', HTMLInputElement);
-    this.#baseHeightLabel = requireElement('#base-height-label', HTMLLabelElement);
 
     this.#wordLeftInput.value = options.defaultWordLeft;
     this.#wordRightInput.value = options.defaultWordRight;
@@ -115,8 +147,14 @@ export class ControlsPanel {
     this.#fontSelectRight.prepend(sameFontOption);
     this.#fontSelectRight.value = '__same__';
 
-    this.#wordAngleInput.addEventListener('input', () => this.#updateWordAngleLabel());
-    this.#updateWordAngleLabel();
+    const syncAngle = bindRange(this.#wordAngleInput, 1);
+    const syncSpacing = bindRange(this.#letterSpacingInput, 10);
+    const syncHeight = bindRange(this.#baseHeightInput, 10);
+    this.#syncRanges = () => {
+      syncAngle();
+      syncSpacing();
+      syncHeight();
+    };
 
     requireElement('#font-preview-btn', HTMLButtonElement).addEventListener('click', async () => {
       const { openFontPreview } = await import('./font-preview');
@@ -148,10 +186,6 @@ export class ControlsPanel {
       const { fontIdRight } = toRenderSettings(this.getState());
       openGlyphViewer(fontIdRight);
     });
-
-    // Base height label
-    this.#baseHeightInput.addEventListener('input', () => this.#updateBaseHeightLabel());
-    this.#updateBaseHeightLabel();
 
     // Base height visibility
     this.#baseEnabledInput.addEventListener('change', () => this.#updateBaseHeightVisibility());
@@ -225,8 +259,6 @@ export class ControlsPanel {
     this.#baseHeightInput.value = String(state.baseHeight);
     this.#cameraModeSelect.value = state.cameraMode;
     this.#materialModeSelect.value = state.materialMode;
-    this.#updateWordAngleLabel();
-    this.#updateBaseHeightLabel();
     this.#updateBaseHeightVisibility();
     this.syncValidation();
   }
@@ -412,13 +444,19 @@ export class ControlsPanel {
         message: '',
       };
     } catch (error) {
+      const difference = Math.abs(leftCount - rightCount);
       return {
         normalizedWordLeft,
         normalizedWordRight,
         leftCount,
         rightCount,
         isValid: false,
-        message: error instanceof Error ? error.message : 'Invalid words.',
+        message:
+          leftCount && rightCount && leftCount !== rightCount
+            ? `Add ${difference} ${difference === 1 ? 'letter' : 'letters'} to Word ${leftCount < rightCount ? 1 : 2} to match lengths.`
+            : error instanceof Error
+              ? error.message
+              : 'Invalid words.',
       };
     }
   }
@@ -439,18 +477,10 @@ export class ControlsPanel {
     return validation;
   }
 
-  #updateBaseHeightLabel(): void {
-    this.#baseHeightLabel.textContent = `Base Height (${this.#baseHeightInput.value})`;
-  }
-
-  #updateWordAngleLabel(): void {
-    this.#wordAngleLabel.textContent = `Word angle (${this.#wordAngleInput.value}°)`;
-    this.#wordAngleInput.setAttribute('aria-valuetext', `${this.#wordAngleInput.value} degrees`);
-  }
-
   #updateBaseHeightVisibility(): void {
     const isEnabled = this.#baseEnabledInput.checked;
     this.#baseHeightInput.disabled = !isEnabled;
+    this.#syncRanges();
     const baseHeightGroup = document.getElementById('base-height-group');
     if (baseHeightGroup) {
       baseHeightGroup.style.opacity = isEnabled ? '1' : '0.5';

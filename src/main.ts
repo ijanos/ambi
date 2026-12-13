@@ -13,6 +13,7 @@ import { EASTER_EGG_PAIRS } from './easter-egg-pairs';
 import { DEFAULT_FONT_ID, FONT_OPTIONS } from './fonts/catalog.generated';
 import type { RenderingRuntime } from './rendering/runtime';
 import { ControlsPanel } from './ui/controls-panel';
+import { setupEditorSheet } from './ui/editor-sheet';
 import { decodeState, encodeState } from './url-state';
 import { WebGLRendererError } from './viewer/renderer-error';
 
@@ -48,6 +49,10 @@ async function main() {
     if (!viewerContainer) {
       throw new Error('Viewer container not found');
     }
+
+    const handle = document.querySelector<HTMLButtonElement>('#sheet-handle');
+    const app = document.getElementById('app');
+    if (handle && app) setupEditorSheet(handle, app);
 
     const controlsPanel = new ControlsPanel({
       defaultWordLeft: DEFAULT_WORD_LEFT,

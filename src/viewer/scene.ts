@@ -87,6 +87,8 @@ export function setCameraMode(mode: CameraMode) {
   frameMeshes();
 }
 
+let resizeObserver: ResizeObserver;
+
 export function initScene(container: HTMLElement) {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xfafafa);
@@ -144,11 +146,12 @@ export function initScene(container: HTMLElement) {
 
   setCameraMode(currentCameraMode);
 
-  window.addEventListener('resize', onWindowResize);
+  resizeObserver = new ResizeObserver(resizeViewer);
+  resizeObserver.observe(container);
   animate();
 }
 
-function onWindowResize() {
+function resizeViewer() {
   const container = renderer.domElement.parentElement;
   if (!container) return;
 
@@ -295,7 +298,7 @@ export function exportGlyphGroupBinaryStl(): DataView<ArrayBuffer> {
 
 export function dispose() {
   cancelAnimationFrame(animationFrameId);
-  window.removeEventListener('resize', onWindowResize);
+  resizeObserver?.disconnect();
   controls.dispose();
   renderer.dispose();
   baseColorMaterial.dispose();

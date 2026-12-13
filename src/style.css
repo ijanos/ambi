@@ -3,12 +3,12 @@
    ========================================================================== */
 
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
+  --text: #556276;
+  --text-h: #182230;
   --bg: #fff;
-  --border: #e5e4e7;
-  --panel-bg: #f9f8fb;
-  --warning: #d97706;
+  --border: #dde2ea;
+  --panel-bg: #f8f9fb;
+  --warning: #a44b06;
   --warning-soft: rgba(217, 119, 6, 0.14);
 
   --sans: system-ui, "Segoe UI", Roboto, sans-serif;
@@ -67,7 +67,7 @@ p {
 
 #app {
   display: grid;
-  grid-template-columns: 295px 1fr;
+  grid-template-columns: 320px minmax(0, 1fr);
   width: 100%;
   flex: 1;
   min-height: 0;
@@ -80,21 +80,49 @@ p {
 .sidebar {
   background: var(--panel-bg);
   border-right: 1px solid var(--border);
-  padding: 20px;
-  overflow-y: auto;
+  @supports (accent-color: #175cd3) {
+    accent-color: #175cd3;
+  }
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.sidebar > .subtitle {
+.editor-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+}
+
+.editor-content > img {
+  display: block;
+  width: 164px;
+  max-width: 100%;
+  margin-bottom: 4px;
+}
+
+.export-actions {
+  display: flex;
+  gap: 10px;
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+
+#download-stl-btn {
+  flex: 1;
+  background: #175cd3;
+  color: white;
+  border-color: transparent;
+}
+
+.editor-content > .subtitle {
   margin: 0 0 16px 0;
   font-size: 0.875rem;
   color: var(--text);
   line-height: 1.4;
 }
 
-.sidebar > footer {
+.editor-content > footer {
   margin-top: 12px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
@@ -103,38 +131,30 @@ p {
   text-align: center;
 }
 
-.sidebar > footer .footer-links {
+.editor-content > footer .footer-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 8px;
 }
 
-.sidebar > footer a {
+.editor-content > footer a {
   color: inherit;
   text-underline-offset: 0.18em;
 }
 
-.sidebar > footer a:hover,
-.sidebar > footer a:focus-visible {
+.editor-content > footer a:hover,
+.editor-content > footer a:focus-visible {
   color: var(--text-h);
 }
 
-.sidebar > footer a:focus-visible {
+.editor-content > footer a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
-.sidebar > footer .footer-links a {
+.editor-content > footer .footer-links a {
   padding: 5px 4px;
-}
-
-.sidebar > footer .license-note {
-  margin-top: 8px;
-  font-size: 0.6rem;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--border) 35%, var(--panel-bg));
 }
 
 .controls-form {
@@ -164,12 +184,15 @@ p {
 }
 
 .controls-form .form-group.checkbox-group input[type="checkbox"] {
-  width: auto;
+  width: 18px;
+  height: 18px;
   margin: 0;
   cursor: pointer;
 }
 
 .controls-form .form-group.checkbox-group label {
+  flex: 1;
+  padding: 6px 0;
   cursor: pointer;
   /* biome-ignore lint/suspicious/useBaseline: Preventing label text selection is optional. */
   user-select: none;
@@ -181,7 +204,7 @@ p {
 .controls-form .form-group select {
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 7px;
   background: var(--bg);
   color: var(--text);
   font-size: 0.875rem;
@@ -198,15 +221,39 @@ p {
 }
 
 .controls-form .form-group input[type="range"] {
+  margin: 0;
+  height: 24px;
   padding: 0;
   border: none;
-  background: transparent;
+  appearance: none;
+  background:
+    linear-gradient(to right, #175cd3 var(--fill), var(--border) var(--fill))
+    center / 100% 5px no-repeat;
+}
+
+.controls-form input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #175cd3;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #18223040;
+}
+
+.controls-form input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: #175cd3;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #18223040;
 }
 
 .controls-form .form-group input:focus,
 .controls-form .form-group select:focus {
-  outline: none;
-  border-color: var(--text);
+  outline: 2px solid #5289ed;
+  outline-offset: 1px;
 }
 
 /* Font Select Row (select + glyph button) */
@@ -224,11 +271,11 @@ p {
 
 .glyph-btn {
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 7px;
   background: var(--bg);
   color: var(--text);
   font-size: 0.75rem;
@@ -257,23 +304,62 @@ p {
   box-shadow: 0 0 0 3px var(--warning-soft);
 }
 
-.controls-form .settings-separator {
-  margin-top: 4px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--text);
+.controls-form h2,
+.controls-form details {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 6px;
 }
 
-.controls-form .settings-separator::before,
-.controls-form .settings-separator::after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--border);
+.controls-form h2 {
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.controls-form summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.controls-form details .form-group {
+  margin-top: 12px;
+}
+
+.range-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.controls-form .form-group input[type="number"] {
+  width: 76px;
+  padding: 5px 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+:where(.validation-message:empty),
+.preview-notice,
+#sheet-handle {
+  display: none;
+}
+
+#app:has(.is-invalid) .viewport.is-ready .preview-notice {
+  display: block;
+  position: absolute;
+  top: 10px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--warning);
+  background: var(--panel-bg);
+  font-size: 0.8125rem;
+  pointer-events: none;
 }
 
 .validation-message {
@@ -289,19 +375,20 @@ p {
 .validation-message[data-state="warning"] {
   background: var(--warning-soft);
   border: 1px solid var(--warning);
-  border-radius: 4px;
+  border-radius: 7px;
   padding: 8px 10px;
   color: var(--warning);
 }
 
 /* Action buttons */
 
-.controls-form .action-btn {
+.sidebar .action-btn {
   padding: 8px 16px;
-  background: var(--text-h);
-  color: var(--bg);
-  border: none;
-  border-radius: 4px;
+  min-height: 40px;
+  background: var(--bg);
+  color: var(--text-h);
+  border: 1px solid var(--border);
+  border-radius: 7px;
   font-size: 0.875rem;
   font-weight: 500;
   font-family: var(--sans);
@@ -326,15 +413,15 @@ p {
   }
 }
 
-.controls-form .action-btn:hover {
+.sidebar .action-btn:hover {
   opacity: 0.8;
 }
 
-.controls-form .action-btn:active {
+.sidebar .action-btn:active {
   opacity: 0.9;
 }
 
-.controls-form .action-btn:disabled {
+.sidebar .action-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -748,8 +835,8 @@ p {
 }
 
 .mobile-header,
-.embedded .sidebar > img,
-.embedded .sidebar > .subtitle {
+.embedded .editor-content > img,
+.embedded .editor-content > .subtitle {
   display: none;
 }
 
@@ -762,13 +849,58 @@ p {
     border-bottom: 1px solid var(--border);
   }
 
-  .sidebar > img {
+  .editor-content > img,
+  .editor-content > .subtitle,
+  :where(#app[data-sheet="collapsed"]) .editor-content {
     display: none;
   }
 
   #app {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 45% 55%;
+    grid-template-rows: 42% 58%;
+  }
+
+  #app[data-sheet="expanded"] {
+    grid-template-rows: 16% 84%;
+  }
+
+  #app[data-sheet="collapsed"] {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  #sheet-handle {
+    display: block;
+    touch-action: none;
+    cursor: ns-resize;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    padding: 7px;
+    font: 500 0.75rem var(--sans);
+  }
+
+  #sheet-handle::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    margin: 0 auto 4px;
+    background: currentColor;
+  }
+
+  .editor-content {
+    padding-top: 4px;
+  }
+
+  .controls-form h2:first-child {
+    border: 0;
+    padding-top: 0;
+  }
+
+  .controls-form .form-group input[type="number"],
+  .controls-form .form-group select {
+    font-size: 1rem;
   }
 
   .viewport {
