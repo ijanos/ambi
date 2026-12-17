@@ -1,8 +1,6 @@
 type ShareDialogElements = {
   dialog: HTMLDialogElement;
   urlInput: HTMLInputElement;
-  copyButton: HTMLButtonElement;
-  copyLabel: HTMLSpanElement;
   blueskyLink: HTMLAnchorElement;
   twitterLink: HTMLAnchorElement;
   redditLink: HTMLAnchorElement;
@@ -12,8 +10,7 @@ type ShareDialogElements = {
 let dialogElements: ShareDialogElements | undefined;
 
 const COPY_LABEL = 'Copy';
-const COPIED_LABEL = 'Copied!';
-const COPY_HINT = 'Press Ctrl+C to copy';
+const SHARE_HINT = 'Use this URL to share your ambigram with others';
 
 function getDialog(): ShareDialogElements {
   if (dialogElements) {
@@ -45,7 +42,8 @@ function getDialog(): ShareDialogElements {
 
   const hint = document.createElement('p');
   hint.className = 'dialog-hint';
-  hint.textContent = 'Use this URL to share your ambigram with others';
+  hint.setAttribute('role', 'status');
+  hint.textContent = SHARE_HINT;
   header.appendChild(hint);
 
   const row = document.createElement('div');
@@ -61,9 +59,41 @@ function getDialog(): ShareDialogElements {
   const copyButton = document.createElement('button');
   copyButton.type = 'button';
   copyButton.className = 'share-dialog-copy';
-  const copyLabel = document.createElement('span');
-  copyLabel.textContent = COPY_LABEL;
-  copyButton.appendChild(copyLabel);
+  copyButton.setAttribute('aria-live', 'polite');
+  copyButton.textContent = COPY_LABEL;
+
+  let copyAttempt = 0;
+  let resetTimer: number | undefined;
+  const resetFeedback = () => {
+    window.clearTimeout(resetTimer);
+    copyButton.textContent = COPY_LABEL;
+    if (hint.textContent !== SHARE_HINT) hint.textContent = SHARE_HINT;
+  };
+
+  dialog.addEventListener('close', () => {
+    copyAttempt++;
+    resetFeedback();
+  });
+
+  copyButton.addEventListener('click', async () => {
+    const attempt = ++copyAttempt;
+    try {
+      await navigator.clipboard.writeText(urlInput.value);
+    } catch {
+      if (attempt !== copyAttempt || !dialog.open) return;
+      resetFeedback();
+      urlInput.focus();
+      urlInput.select();
+      hint.textContent = 'Could not copy automatically. Use Copy on the selected link.';
+      return;
+    }
+
+    if (attempt !== copyAttempt || !dialog.open) return;
+    window.clearTimeout(resetTimer);
+    if (hint.textContent !== SHARE_HINT) hint.textContent = SHARE_HINT;
+    copyButton.textContent = '✓ Copied!';
+    resetTimer = window.setTimeout(resetFeedback, 1500);
+  });
 
   row.appendChild(urlInput);
   row.appendChild(copyButton);
@@ -123,8 +153,6 @@ function getDialog(): ShareDialogElements {
   dialogElements = {
     dialog,
     urlInput,
-    copyButton,
-    copyLabel,
     blueskyLink,
     twitterLink,
     redditLink,
@@ -133,45 +161,18 @@ function getDialog(): ShareDialogElements {
   return dialogElements;
 }
 
-function flashCopied(elements: ShareDialogElements, succeeded: boolean): void {
-  const { copyLabel, urlInput } = elements;
-  copyLabel.textContent = succeeded ? COPIED_LABEL : COPY_HINT;
-  if (succeeded) {
-    elements.copyButton.classList.add('share-dialog-copy--copied');
-  }
-  setTimeout(() => {
-    copyLabel.textContent = COPY_LABEL;
-    elements.copyButton.classList.remove('share-dialog-copy--copied');
-  }, 1500);
-  urlInput.focus();
-  urlInput.select();
-}
-
-export function openShareDialog(): void {
+export function openShareDialog(url: string): void {
   const elements = getDialog();
-  const { dialog, urlInput, copyButton, blueskyLink, twitterLink, redditLink, fbLink } = elements;
+  const { dialog, urlInput, blueskyLink, twitterLink, redditLink, fbLink } = elements;
 
-  urlInput.value = location.href;
-  const shareUrl = encodeURIComponent(location.href);
+  urlInput.value = url;
+  const shareUrl = encodeURIComponent(url);
   const shareTitle = encodeURIComponent(document.title);
 
   blueskyLink.href = `https://bsky.app/intent/compose?text=${shareUrl}`;
   twitterLink.href = `https://x.com/intent/tweet?text=${shareUrl}`;
   redditLink.href = `https://www.reddit.com/submit?url=${shareUrl}&title=${shareTitle}`;
   fbLink.href = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}&t=${shareTitle}`;
-
-  copyButton.onclick = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(urlInput.value).then(
-        () => flashCopied(elements, true),
-        () => flashCopied(elements, false),
-      );
-    } else {
-      urlInput.focus();
-      urlInput.select();
-      flashCopied(elements, false);
-    }
-  };
 
   dialog.showModal();
   urlInput.focus();

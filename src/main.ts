@@ -190,8 +190,10 @@ async function main() {
       });
     });
     controlsPanel.onShare(() => {
+      const url = new URL(location.href);
+      url.hash = encodeState(controlsPanel.getState());
       void import('./ui/share-dialog').then(({ openShareDialog }) => {
-        openShareDialog();
+        openShareDialog(url.href);
       });
     });
 
