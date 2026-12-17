@@ -1,5 +1,4 @@
 import type {
-  FillRule,
   Manifold as ManifoldSolid,
   ManifoldToplevel,
   SimplePolygon,
@@ -12,7 +11,6 @@ import { getManifold } from './manifold';
 const GLYPH_SIZE = 10;
 const GLYPH_DEPTH = 5 * GLYPH_SIZE;
 const CURVE_SEGMENTS = 12;
-const FILL_RULE: FillRule = 'NonZero';
 const EPSILON = 1e-6;
 
 type OutlinePoint = {
@@ -127,7 +125,7 @@ function centerSolid(solid: ManifoldSolid): ManifoldSolid {
 }
 
 function extrudeContours(manifold: ManifoldToplevel, contours: SimplePolygon[]): ManifoldSolid {
-  using crossSection = manifold.CrossSection.ofPolygons(contours, FILL_RULE);
+  using crossSection = manifold.CrossSection.nonZero(contours);
   using solid = crossSection.extrude(GLYPH_DEPTH, 0, 0, [1, 1], true);
   return centerSolid(solid);
 }
@@ -197,7 +195,10 @@ export function createIntersectedGlyphSolidFromFont(
     let hasFloaters = false;
     try {
       if (components.length > 1) {
-        const tolerance = Math.max(EPSILON, intersection.tolerance());
+        // Convert Manifold's relative precision to a distance from the baseline.
+        const { min, max } = intersection.boundingBox();
+        const scale = Math.max(...max, ...min.map(Math.abs));
+        const tolerance = Math.max(EPSILON, scale * intersection.getPrecision());
         hasFloaters = components.some((component) => component.boundingBox().min[1] > tolerance);
       }
     } finally {

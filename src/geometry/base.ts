@@ -38,7 +38,7 @@ export function createChamferedBaseSolid(
   ];
 
   // 2. Create the 2D CrossSection
-  using crossSection = manifold.CrossSection.ofPolygons([points]);
+  using crossSection = new manifold.CrossSection([points]);
 
   // 3. Extrude the bottom straight body of height (height - actualChamfer)
   const straightHeight = height - actualChamfer;
